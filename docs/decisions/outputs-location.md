@@ -21,3 +21,6 @@ Context (2026-11-20): `data-location.md` put the aggregates a page shows in `sit
 
 ## Choice
 
+**2026-11-20: ii** (Bruno's call). Statistics, results and chart data belong to the site: the pipeline writes them to `../bzame-site/data/earprint/` (override `EARPRINT_SITE_DATA`). This repo documents each output's structure (`docs/outputs.md`, once outputs exist) but never commits real outputs; tests write to a temporary folder from `sample-data/`. Replaces the `site-data/` part of `data-location.md`.
+
+Alternative kept: i, if the site ever reads data from several analysis repos and a uniform mount per repo is simpler.

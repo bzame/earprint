@@ -5,7 +5,7 @@ Your listening fingerprint: analyses of a Spotify extended streaming history.
 1. **My listening, in data**: descriptive statistics and NLP on what, when and how I listen.
 2. **Counsellor** (later): listening findings + open external data → "from your listening, you should give a try to …".
 
-Code only. No personal data is stored here: the pipeline reads a Spotify export from a folder outside the repo and writes small aggregated files to `site-data/`.
+Code only. No personal data is stored here: the pipeline reads a Spotify export from a folder outside the repo and writes small aggregated JSON files to a folder outside it (by default the data folder of the site that shows them, `../bzame-site/data/earprint`; set `EARPRINT_SITE_DATA` to change it). The results are published on https://bzame.github.io, not here: this repo documents their structure only.
 
 ## Layout
 
@@ -13,7 +13,7 @@ Code only. No personal data is stored here: the pipeline reads a Spotify export 
 |---|---|
 | `src/earprint/` | Python package (parsing, statistics, NLP, later the counsellor) |
 | `sample-data/` | small **synthetic** export in Spotify's format, for tests and for anyone without their own data |
-| `site-data/` | aggregated JSON shown on https://bzame.github.io (public by design) |
+| `docs/strategy.md` | analyses planned and development plan |
 | `docs/decisions/` | decisions, with the alternatives considered |
 
 ## Your own data

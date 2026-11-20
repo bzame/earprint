@@ -67,3 +67,11 @@ Blocking seems to depend on how new a build is (numpy 2.5.2 passes, 2.5.5 does n
 
 ## Choice
 
+**2026-11-20: A1 + B1 + C1** (Claude's recommendation, Bruno delegated it).
+
+- Python ≥ 3.14 in `pyproject.toml` (3.15 on BRUNO-APP, 3.14 on the other PC), `python -m venv .venv`, `pip install -e .[dev]`.
+- **polars** for loading and statistics: it is the only dataframe library tested that works on BRUNO-APP today (the other PC not tested yet), and it fits the size of the data.
+- Scripts + pytest; no notebooks until a step needs them (then C2, with `nbstripout` installed as a git filter first).
+- Compiled extras are added only when a step needs them, re-tested under Smart App Control, and pinned to a passing version (e.g. `numpy==2.5.2` for scipy). Clustering (later): `scipy.cluster` works; scikit-learn would need A2 or a newer passing wheel.
+
+Alternatives kept: A2 is the fallback if a needed package stays blocked on 3.15; B2 (pandas) if it starts passing and a step needs its ecosystem.
