@@ -26,3 +26,5 @@ Context (2026-11-20): the code should be public, the listening data must stay pr
 Revisit (ii) if non-regenerable personal data appears (e.g. hand-made genre labels, ratings of the counsellor's suggestions).
 
 Update 2026-11-20: outputs no longer go to `site-data/` but to the site's own data folder (`outputs-location.md`).
+
+Update 2026-11-20: the folder is synced across PCs with OneDrive. It physically lives in the personal OneDrive and `../earprint-data` is a directory junction to it, so the code's default path doesn't change (host setup in `CLAUDE.md`).
