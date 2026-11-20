@@ -1,0 +1,69 @@
+# Tooling: Python, environment, dataframes, workflow
+
+Context (2026-11-20): first code of the project. Hosts are Windows 11 with **Smart App Control on**: it blocks executables and DLLs that lack a signature or reputation, so some compiled Python wheels fail at import ("An Application Control policy has blocked this file"). Tested on BRUNO-APP (Python 3.15.2 from python.org, no uv), wheels only:
+
+| ID | Package | Result |
+|---|---|---|
+| 1 | polars 2.1.0 | works |
+| 2 | pandas 3.1.1, 3.0.6 | blocked (`reshape`, `indexing` DLLs) |
+| 3 | numpy 2.5.5 | `numpy.random`, `numpy.fft` blocked; **numpy 2.5.2 works** |
+| 4 | scipy 1.18.1 (`scipy.cluster.vq`, `.hierarchy`, `.linalg`) | works (with numpy 2.5.2) |
+| 5 | scikit-learn 1.9.1 (only cp315 wheel) | imports, `sklearn.cluster` blocked |
+| 6 | PyYAML | no cp315 wheel; source build needs MSVC |
+| 7 | ruamel.yaml, pytest, nbstripout | work (pure Python) |
+
+Blocking seems to depend on how new a build is (numpy 2.5.2 passes, 2.5.5 does not), so results may change as wheels age. Re-test before relying on a package.
+
+## A. Python and environment
+
+### A1. Python 3.15 (installed) + `venv` + `pip`, `pyproject.toml`
+
+- Pros: nothing to install; standard tools a reader of the public repo already knows. The same `pyproject.toml` works with `uv pip install -e .` on hosts that have uv.
+- Cons: pandas and scikit-learn are unusable on this host today.
+
+### A2. Add Python 3.14 side by side (`winget install Python.Python.3.14`)
+
+- Pros: older wheels, more likely to pass Smart App Control; the other PC already runs 3.14.
+- Cons: an extra install per host, and no guarantee pandas passes there either (not tested).
+
+### A3. uv-managed environment
+
+- Pros: fast, lockfile.
+- Cons: uv is not installed on this host, and uv-downloaded Pythons are blocked by Smart App Control anyway.
+
+## B. Dataframes
+
+### B1. polars
+
+- Pros: works here; fast; strict types and an expression API that read well in a public repo. No numpy needed for loading and descriptive statistics.
+- Cons: fewer copy-paste examples than pandas; scikit-learn expects numpy/pandas (convert with `.to_numpy()`).
+
+### B2. pandas
+
+- Pros: the ecosystem default.
+- Cons: blocked on this host.
+
+### B3. DuckDB (SQL over the JSON)
+
+- Pros: SQL is readable, a single DLL.
+- Cons: not tested here; a second language in the codebase for a dataset small enough (~34k rows) for any dataframe library.
+
+## C. Workflow
+
+### C1. Package + command-line scripts + pytest, no notebooks for now
+
+- Pros: reproducible runs (`python -m earprint ...`); nothing saves outputs into the repo by accident; Jupyter's compiled dependencies (pyzmq, etc.) are untested under Smart App Control.
+- Cons: exploration happens in the terminal or in scratch scripts outside the repo.
+
+### C2. Package + notebooks (stripped with `nbstripout`)
+
+- Pros: convenient exploration and explanation.
+- Cons: a notebook saved without the filter leaks data; one more install to test.
+
+## D. Formats
+
+- Site outputs: JSON (stdlib `json`, no dependency).
+- YAML, if a step needs it (e.g. the sentiment database): `ruamel.yaml` (pure Python; PyYAML has no 3.15 wheel).
+
+## Choice
+
