@@ -10,6 +10,9 @@ data/
 cache/
 *.local.*
 
+# --- Claude's project memory and handoffs: local only (may reference findings from personal data) ---
+_claude/
+
 # --- Python ---
 __pycache__/
 *.py[cod]

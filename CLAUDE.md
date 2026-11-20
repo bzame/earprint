@@ -29,11 +29,17 @@ The project page lives in `../bzame-site/content/projects/spotify/index.md` (dra
 
 ## Environment
 
-Windows, PowerShell 5.1. **Python not installed yet**: install it at the start of the analysis (then set up the package, tests, `nbstripout`). Commit identity from global git config (GitHub noreply).
+Windows, PowerShell 5.1, Smart App Control on (signed python.org Python only). Per-host tools: see the Machines table in the global CLAUDE.md (`bz-claude-tools/global/CLAUDE.md`); on BRUNO-APP Python 3.15.2 is there but uv isn't, so use `python -m venv .venv` + `pip`. Run scripts that read the export with `python -I -X utf8`. Commit identity from global git config (GitHub noreply).
 
-## Next steps
+Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`), **gitignored** (decided 2026-11-20): they may reference findings from personal data.
 
-1. Install Python; choose the tooling (env manager, pandas vs polars, notebooks vs scripts) as a decision note.
+## State (2026-11-20)
+
+Repo setup only: decisions on name and data location, `.gitignore`, empty package `src/earprint/`. No code, venv or sample data yet.
+
+## Next
+
+1. Choose the tooling (venv + pip vs uv, pandas vs polars, notebooks vs scripts) as a decision note; set up the package, tests, `nbstripout`.
 2. Loader + cleaning (UTC → Europe/Rome, play thresholds e.g. ≥30 s, music vs podcast), synthetic sample data, tests.
 3. Descriptive statistics → first `site-data/` JSON → page in `bzame-site`.
 4. NLP (titles, podcasts, lyrics?), then part 2.
