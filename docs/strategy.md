@@ -1,0 +1,81 @@
+# Strategy: analyses and development plan
+
+Status: **draft, review: true** (2026-11-20). Bruno's calls are marked *(B)*; the rest are proposals.
+
+## Principles
+
+1. One step at a time: each step ends with tested code, documented output structures (`docs/outputs.md`) and, where it makes sense, a new section of the site page.
+2. Results live in the site (`../bzame-site/data/earprint/`), not here (`decisions/outputs-location.md`). This repo shares method and structure.
+3. Everything runs on the synthetic `sample-data/` too, so tests and outside readers never need the real export.
+4. Never published: `ip_addr`, fine-grained locations, device strings, lyrics text.
+5. The repo goes public once steps 0–2 are done (milestone below), then grows in the open.
+
+## Analyses
+
+### A. Descriptive statistics *(B)*
+
+1. Overview: plays, hours, distinct tracks / artists / albums, music vs podcast split.
+2. Tops: artists, tracks, albums, podcast shows, by hours and by plays.
+3. Rhythms (Europe/Rome time): hour × weekday heatmap, months, seasons, calendar heatmap.
+4. Behaviour: skip rate, shuffle share, offline share, how plays start and end (`reason_start` / `reason_end`).
+5. **Year filter** *(B)*: every view for all years or a single year.
+6. **Delta mode** *(B)*: pick two years (default: the last two), show what grew or shrank most (artists, tracks, shows, hours of the day). Two caveats for the default:
+   1. The latest year is partial (the export ends mid-September). Proposal: compare **shares** of each year's listening, not raw hours, and offer a same-window comparison (1 Jan → the export end date in both years).
+   2. Thin years (very few plays, whole months missing) make deltas meaningless. Proposal: flag low-coverage years in the selector. I need to know why those months are empty before reading them as "no listening".
+
+Implementation note: the site gets per-year aggregates for every entity above a small threshold, not top-N lists (an artist outside one year's top 10 still needs a value for the delta). The browser computes the deltas, so there is one file per view instead of one per pair of years.
+
+### B. Lyrics sentiment, music only *(B)*
+
+1. For each distinct track (proposal: only tracks with a counted play, ≥ 30 s, to cut the fetches), look up the lyrics **online at run time**, keep them in memory only, never store them *(B)*.
+2. Detect the language; mark tracks as instrumental or not found.
+3. Score sentiment per song (polarity −1…1 plus a label; later emotions, if the model gives them).
+4. Record the results in a per-song "database" *(B)*. Proposal: one YAML file (`ruamel.yaml`), one entry per track: `track_uri`, artist, title, `lyrics_status` (found / instrumental / not_found), `language`, `sentiment`, `label`, `source`, `model`, `scored_on`, `review`. YAML lets me correct wrong matches by hand. The file lists every song I've listened to, so it lives in `../earprint-data`, and the site gets aggregates only.
+5. New statistics: sentiment weighted by listening time per year / month / hour / season, saddest and happiest artists, sentiment vs skip rate, sentiment of my most-replayed songs, language mix over the years.
+
+To decide before step 4 (decision notes with options):
+1. **Lyrics source** and its terms of use. Candidates to verify: LRCLIB (open lyrics database with a public API), Musixmatch API (partial lyrics on the free plan), Genius (its API gives song pages, not lyrics; scraping them is against its terms). The rule is to read the current terms first.
+2. **Sentiment model**, multilingual (many titles are Italian): a transformer model (torch has a 3.15 wheel; Smart App Control not tested), an LLM through an API (no local DLLs; sends the lyrics to a third party), or a lexicon (weak outside English).
+
+### C. Clustering *(B)*
+
+Proposal: two clusterings that answer different questions.
+
+1. **Artists** (or tracks) by listening profile: share by hour, weekday, season, skip rate, shuffle share, lifetime, plus mean sentiment once B exists. Answers "which artists do I use the same way?".
+2. **Listening sessions** (plays split by gaps of > 30 min) by length, time, skip rate, variety, sentiment. Answers "what modes do I listen in?" (e.g. commute, work, late night).
+
+Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Control (`decisions/tooling.md`). Output: clusters described by their top members, plus a 2-D map.
+
+### D. More analyses (Claude's proposals, ranked by value / effort)
+
+| ID | Analysis | Needs | Effort |
+|---|---|---|---|
+| 1 | **Discovery and loyalty**: new artists per year, artist lifetimes (first → last play), comebacks, "obsessions" (bursts of repeats in a few days) | A | low |
+| 2 | **Diversity**: concentration per year (share of the top 10 artists, entropy), does my taste widen or narrow? | A | low |
+| 3 | **Sessions**: length, time of day, what starts and ends them | A | low |
+| 4 | **Skips**: most-skipped songs, skips vs shuffle, skip rate over the years | A | low |
+| 5 | **Podcasts**: show lifetimes, completion rate, podcast vs music share over time (descriptive only, no sentiment) | A | low |
+| 6 | **Genres and tags** from open sources (MusicBrainz, ListenBrainz, Last.fm): genre mix over time, an input for C and for part 2 | API lookups | medium |
+| 7 | **Part 2, the counsellor**: "from your listening, try …", from open data only (`CLAUDE.md`, Spotify API limits) | 6 | high |
+
+## Development plan
+
+| Step | Content | Done when |
+|---|---|---|
+| 0 | Tooling: `pyproject.toml`, venv, pytest, package skeleton, output paths (`EARPRINT_DATA`, `EARPRINT_SITE_DATA`) | `pytest` passes on an empty test |
+| 1 | **Loader and cleaning**: read the JSON as UTF-8, drop `ip_addr` at load, coarse device type, UTC → Europe/Rome, music / podcast / video, counted play ≥ 30 s; synthetic sample generator | tests on `sample-data/` cover every rule; summary counts match the export's known totals |
+| 2 | **Descriptive statistics** (A) → JSON in the site, `docs/outputs.md`, page section with year filter and delta mode | page renders in dark / light / sepia from real data |
+| — | **Milestone: go public.** Licence decision, README for outside users, scan of the whole history for personal data, sample data complete | Bruno flips the repo to public |
+| 3 | D1–D5 (same pipeline, cheap) | one page section each |
+| 4 | **Lyrics sentiment** (B): decisions on source and model, fetch + score, YAML database, sentiment stats | coverage report (found / instrumental / not found) and page section |
+| 5 | D6, genres and tags (optional, enriches C) | — |
+| 6 | **Clustering** (C) | clusters described and shown |
+| 7 | Part 2 (D7) | — |
+
+## Open questions for Bruno
+
+1. The thin years and missing months: another service, another account, or really no listening?
+2. Delta default: shares + same-window comparison for the partial year, OK?
+3. Lyrics: fetch for every track or only tracks with counted plays (or a minimum number of plays)?
+4. Sentiment database in `../earprint-data` (private) with only aggregates on the site, OK? Or should a per-song list be public too?
+5. Licence for the public repo (e.g. MIT for code): to decide at the milestone.

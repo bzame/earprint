@@ -35,11 +35,12 @@ Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`),
 
 ## State (2026-11-20)
 
-Repo setup only: decisions on name and data location, `.gitignore`, empty package `src/earprint/`. No code, venv or sample data yet.
+Decisions on name, data location, tooling, where results live. Strategy **draft** in `docs/strategy.md` (analyses A–D, steps 0–7, open questions; awaiting Bruno's review). No code, venv or sample data yet.
 
 ## Next
 
-1. Choose the tooling (venv + pip vs uv, pandas vs polars, notebooks vs scripts) as a decision note; set up the package, tests, `nbstripout`.
-2. Loader + cleaning (UTC → Europe/Rome, play thresholds e.g. ≥30 s, music vs podcast), synthetic sample data, tests.
-3. Descriptive statistics → first `site-data/` JSON → page in `bzame-site`.
-4. NLP (titles, podcasts, lyrics?), then part 2.
+Follow the development plan in `docs/strategy.md`, one step at a time:
+
+1. Step 0: `pyproject.toml`, venv, pytest, package skeleton, output paths.
+2. Step 1: loader + cleaning, synthetic sample data, tests.
+3. Step 2: descriptive statistics (year filter, delta mode) → JSON in `../bzame-site/data/earprint/` → page section; then the go-public milestone.
