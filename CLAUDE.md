@@ -34,7 +34,7 @@ Windows, PowerShell 5.1, Smart App Control on (signed python.org Python only; it
 
 Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`), **gitignored** (decided 2026-11-20): they may reference findings from personal data.
 
-**Synced folders**: `../earprint-data` and `_claude/` are real local folders, synced with `$env:OneDriveConsumer\bzame-claude-synch\earprint\` by the `sync` skill (`python -I ..\bz-claude-tools\sync_folders.py --project`; pairs in `.sync-folders.json`). Run it at session start; the `handoff` skill runs it at the end. Conflicts go to Bruno (global rule "Sync across devices with OneDrive"). On a new host, `--apply` creates the local folders.
+**Synced folders**: `../earprint-data` and `_claude/` are real local folders, synced with `$env:OneDriveConsumer\bzame-claude-synch\earprint\` by the `folder-sync` skill (`python -I ..\bz-claude-tools\sync_folders.py --project`; pairs in `.sync-folders.json`). Run it at session start; the `handoff` skill runs it at the end. Conflicts go to Bruno (global rule "Sync across devices with OneDrive"). On a new host, `--apply` creates the local folders.
 
 ## State (2026-11-20)
 
