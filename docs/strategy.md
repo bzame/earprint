@@ -10,6 +10,21 @@ Status: **draft, review: true** (2026-11-20). Bruno's calls are marked *(B)*; th
 4. Never published: `ip_addr`, fine-grained locations, device strings, lyrics text.
 5. The repo goes public once steps 0–2 are done (milestone below), then grows in the open.
 
+## Progress
+
+| Step | Status (2026-11-20) |
+|---|---|
+| 0–1 | done: package, loader, synthetic sample, tests |
+| 2 | done, page awaiting Bruno's review: A (all six points) plus D1 (new artists, "obsessions"), D2 (rarefied artists, effective number, top-10 share), D4 (skip rate) and part of D5 (podcast shows, video share), at two levels (music, podcasts; no "overall", Bruno's call). Changepoints on monthly hours (two-level binary segmentation). Not done: D3 sessions (they mix music and podcasts), same-window comparison for the partial year (the page compares shares instead and doesn't compare volumes when a year is partial) |
+
+Findings so far (Bruno's guesses, tested):
+
+1. *More exploration since Spotify became the main player*: **supported**, also with volume-independent measures. Distinct artists in 150 random plays: 7–34 in the free-plan years, 65–93 in the paid years; effective number of artists 3–19 vs 70–158. Within the paid years there is no further growth (lowest in 2024). Genres and themes: not measurable yet (D6).
+2. *A podcast changepoint*: **supported, in two steps**: onset March 2021 (~10–12 h/month), main step September 2023 (11.8 → 27.3 h/month).
+3. Unplanned: the music series dates the paid plan. Monthly music hours step up in **May 2021** (3.7 → 14.9 h/month), consistent with Bruno's "likely 2021"; a bigger step in January 2023 (to ~28 h/month).
+
+Data caveats met in step 2: `skipped` is never true before 2022 (not recorded, not "no skips"); in 2023 most podcast plays end with `endplay`, so a "finished episodes" share is unreliable and isn't published.
+
 ## Analyses
 
 ### A. Descriptive statistics *(B)*
@@ -75,7 +90,7 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 ## Open questions for Bruno
 
 1. ~~The thin years and missing months~~: answered (free plan, little use until the paid plan around 2021; see A.6).
-2. Delta default: shares + same-window comparison for the partial year, OK?
+2. Delta default: implemented as shares; volumes aren't compared when a year is partial. Same-window comparison still open: worth adding?
 3. Lyrics: fetch for every track or only tracks with counted plays (or a minimum number of plays)?
 4. Sentiment database in `../earprint-data` (private) with only aggregates on the site, OK? Or should a per-song list be public too?
 5. Licence for the public repo (e.g. MIT for code): to decide at the milestone.

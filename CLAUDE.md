@@ -46,11 +46,10 @@ On a new host the same commands with `--apply` create the local folders.
 
 ## State (2026-11-20)
 
-Decisions on name, data location (synced via OneDrive), tooling, where results live. Strategy **draft** in `docs/strategy.md` (awaiting Bruno's review; open question 1 answered). **Steps 0-1 done**: package with `paths.py`, `load.py` (cleaned plays table), `sample.py` (synthetic export, committed in `sample-data/`, regenerate with `python -m earprint make-sample`), CLI `summary`; 24 tests passing; real-export summary checked against the known totals. Dependencies: polars 2.1.0 (pinned), tzdata.
+Decisions on name, data location (synced via OneDrive with `sync_folders.py`), tooling, where results live. Strategy in `docs/strategy.md` (draft; progress and findings at its top). **Steps 0–2 done**: `load.py`, `sample.py`, `stats.py` (two levels, music and podcasts; per-year totals, per-entity tables for deltas, monthly series with changepoints, rhythm, exploration measures, obsessions), CLI `summary` / `stats` / `delta` / `make-sample`; 36 tests passing. Real outputs written to `../bzame-site/data/earprint/` (structure: `docs/outputs.md`). Site page section drawn by `bzame-site/assets/js/earprint.js` (shortcode `earprint`): checked in a standalone harness in headless Chrome (three themes, year / compare / podcasts views, no JS errors); **not yet built with Hugo** (not installed on BRUNO-APP). Dependencies: polars 2.1.0 (pinned), tzdata.
 
 ## Next
 
-Follow the development plan in `docs/strategy.md`, one step at a time:
-
-1. Step 2: descriptive statistics (year filter, delta mode, "free plan era" label before 2021) -> JSON in `../bzame-site/data/earprint/` + `docs/outputs.md` -> page section; then the go-public milestone.
-2. Ask Bruno: approve the "Before the data" text on the site page.
+1. Bruno reviews the page ("What the data says", `review: true` in `bzame-site/content/projects/spotify/index.md`) and the charts, ideally with `hugo server` (needs `winget install Hugo.Hugo.Extended` on BRUNO-APP).
+2. Go-public milestone (`docs/strategy.md`): licence, README for outside users, scan of the whole history for personal data.
+3. Then step 3 (D3 sessions and the rest of D5) or straight to step 4 (lyrics sentiment): Bruno's call.
