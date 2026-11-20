@@ -20,4 +20,14 @@ Code only. No personal data is stored here: the pipeline reads a Spotify export 
 
 Request the **Extended streaming history** from Spotify (Account → Privacy settings → Download your data). Put the `Streaming_History_*.json` files in a folder outside this repo; by default the code looks in `../earprint-data`, or set `EARPRINT_DATA` to another path.
 
-Status: setup only, no code yet.
+## Setup
+
+Python ≥ 3.14 (Windows, PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pytest
+```
+
+Status: package skeleton and paths only; the loader comes next (plan in `docs/strategy.md`).

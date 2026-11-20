@@ -45,12 +45,11 @@ BRUNO-APP: junctions created 2026-11-20; the pre-sync copy is in `../earprint-da
 
 ## State (2026-11-20)
 
-Decisions on name, data location, tooling, where results live. Strategy **draft** in `docs/strategy.md` (analyses A–D, steps 0–7, open questions; awaiting Bruno's review). No code, venv or sample data yet.
+Decisions on name, data location (synced via OneDrive), tooling, where results live. Strategy **draft** in `docs/strategy.md` (analyses A-D, steps 0-7, open questions; awaiting Bruno's review). **Step 0 done**: `pyproject.toml` (polars pinned, pytest), `.venv` on BRUNO-APP, `src/earprint/paths.py` (`EARPRINT_DATA`, `EARPRINT_SITE_DATA`; keeps junction paths unresolved), 3 tests passing. No sample data yet.
 
 ## Next
 
 Follow the development plan in `docs/strategy.md`, one step at a time:
 
-1. Step 0: `pyproject.toml`, venv, pytest, package skeleton, output paths.
-2. Step 1: loader + cleaning, synthetic sample data, tests.
-3. Step 2: descriptive statistics (year filter, delta mode) → JSON in `../bzame-site/data/earprint/` → page section; then the go-public milestone.
+1. Step 1: loader + cleaning (UTF-8, drop `ip_addr` at load, coarse device type, UTC -> Europe/Rome, music / podcast / video, counted play >= 30 s), synthetic sample generator, tests.
+2. Step 2: descriptive statistics (year filter, delta mode) -> JSON in `../bzame-site/data/earprint/` -> page section; then the go-public milestone.
