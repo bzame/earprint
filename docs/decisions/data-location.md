@@ -18,3 +18,9 @@ Context (2026-11-20): the code should be public, the listening data must stay pr
 
 - Pros: same separation as ii, without versioning data that needs none. Backup by syncing the folder (e.g. Google Drive).
 - Cons: no history for hand-written data, if some appears later.
+
+## Choice
+
+**2026-11-20: iii.** Code in `earprint` (private until ready, then public); data in `../earprint-data`, a plain folder next to the repo. The code reads `EARPRINT_DATA`, defaulting to `../earprint-data`. Aggregated outputs a site page shows go to `site-data/` in this repo (public by design).
+
+Revisit (ii) if non-regenerable personal data appears (e.g. hand-made genre labels, ratings of the counsellor's suggestions).

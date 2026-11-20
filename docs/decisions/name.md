@@ -10,3 +10,7 @@ Context (2026-11-20): the project will be (partly) public, so it gets a catchy n
 - **b-side**: flip side of a record, echoes the B monogram; less clear what it does.
 - **earshot**: short but a common word.
 - Names built on "Spotify" (e.g. "spotilitics") were excluded: Spotify's developer terms do not allow its name, or confusingly similar names, in app names, and part 2 will mostly use other data sources.
+
+## Choice
+
+**2026-11-20: earprint.**
