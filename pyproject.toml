@@ -12,6 +12,7 @@ requires-python = ">=3.14"
 # (docs/decisions/tooling.md); re-test before bumping them.
 dependencies = [
     "polars==2.1.0",
+    "tzdata",  # Windows has no IANA time-zone database for Python's zoneinfo
 ]
 
 [project.optional-dependencies]

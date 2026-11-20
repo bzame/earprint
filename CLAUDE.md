@@ -18,7 +18,8 @@ Analyses of Bruno's Spotify extended streaming history. Private for now, **will 
 Spotify **Extended streaming history**, account lifetime: 34,003 plays, 2016-07-07 → 2026-09-17.
 - `Streaming_History_Audio_<year>.json` (2016–2026) and `Streaming_History_Video_<year>.json` (2023–2026; video podcasts).
 - 27,529 music plays (~1,771 h, 7,211 tracks, 1,907 artists); 6,474 podcast plays (~1,366 h); no audiobooks.
-- Thin years: 2016 (255), 2017 (179), 2020 (75); whole months missing in 2017 and Apr–Dec 2020. Cause unknown (other service? other account?), ask Bruno before reading them as "no listening".
+- Thin years: 2016 (255), 2017 (179), 2020 (75); whole months missing in 2017 and Apr–Dec 2020. **Cause (Bruno, 2026-11-20)**: free plan, hardly used; his music lived in his own MP3 library (VLC), MP3 players, sometimes YouTube. He moved to the paid plan "likely in 2021" (not sure) and only then used Spotify a lot. So the early years are real but say little about his listening: label them "free plan era", don't read gaps as silence. The data agrees but can't date the switch: 2016 is 100% shuffle (forced on free mobile), offline plays (Premium) are too rare to date it. This story is on the site page ("Before the data", approved 2026-11-20).
+- Loader (`src/earprint/load.py`, `python -m earprint summary`): drops 6 exact duplicate rows → 33,997 plays (27,524 music incl. 60 music videos, 6,473 podcast incl. 884 video); 31,147 counted (≥ 30 s); 730 plays at 0 ms. Devices from `platform`: phone, computer, tv, tablet, other. **Published outputs fold `tv` into `other`** (Bruno's call: which devices he owns beyond phone / computer / tablet stays private). Year follows Rome local time. `incognito_mode` is always false.
 - Fields per row: `ts` (UTC, end of play), `ms_played`, `platform`, `conn_country`, `ip_addr`, track/album/artist names, `spotify_track_uri`, episode/show fields, audiobook fields, `reason_start`, `reason_end`, `shuffle`, `skipped`, `offline`, `offline_timestamp`, `incognito_mode`. Field docs: `ReadMeFirst_ExtendedStreamingHistory.pdf` in the data folder.
 - Not in this export: library / liked songs, playlists, follows, search queries (Spotify's separate "Account data" package).
 - Read the JSON as UTF-8 (Italian and other non-ASCII titles).
@@ -45,11 +46,11 @@ BRUNO-APP: junctions created 2026-11-20; the pre-sync copy is in `../earprint-da
 
 ## State (2026-11-20)
 
-Decisions on name, data location (synced via OneDrive), tooling, where results live. Strategy **draft** in `docs/strategy.md` (analyses A-D, steps 0-7, open questions; awaiting Bruno's review). **Step 0 done**: `pyproject.toml` (polars pinned, pytest), `.venv` on BRUNO-APP, `src/earprint/paths.py` (`EARPRINT_DATA`, `EARPRINT_SITE_DATA`; keeps junction paths unresolved), 3 tests passing. No sample data yet.
+Decisions on name, data location (synced via OneDrive), tooling, where results live. Strategy **draft** in `docs/strategy.md` (awaiting Bruno's review; open question 1 answered). **Steps 0-1 done**: package with `paths.py`, `load.py` (cleaned plays table), `sample.py` (synthetic export, committed in `sample-data/`, regenerate with `python -m earprint make-sample`), CLI `summary`; 24 tests passing; real-export summary checked against the known totals. Dependencies: polars 2.1.0 (pinned), tzdata.
 
 ## Next
 
 Follow the development plan in `docs/strategy.md`, one step at a time:
 
-1. Step 1: loader + cleaning (UTF-8, drop `ip_addr` at load, coarse device type, UTC -> Europe/Rome, music / podcast / video, counted play >= 30 s), synthetic sample generator, tests.
-2. Step 2: descriptive statistics (year filter, delta mode) -> JSON in `../bzame-site/data/earprint/` -> page section; then the go-public milestone.
+1. Step 2: descriptive statistics (year filter, delta mode, "free plan era" label before 2021) -> JSON in `../bzame-site/data/earprint/` + `docs/outputs.md` -> page section; then the go-public milestone.
+2. Ask Bruno: approve the "Before the data" text on the site page.

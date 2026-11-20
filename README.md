@@ -30,4 +30,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Status: package skeleton and paths only; the loader comes next (plan in `docs/strategy.md`).
+Status: loader, synthetic sample and tests done; descriptive statistics come next (plan in `docs/strategy.md`).
+
+Try it without your own data:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m earprint summary --data sample-data
+```

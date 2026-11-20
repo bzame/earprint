@@ -21,7 +21,7 @@ Status: **draft, review: true** (2026-11-20). Bruno's calls are marked *(B)*; th
 5. **Year filter** *(B)*: every view for all years or a single year.
 6. **Delta mode** *(B)*: pick two years (default: the last two), show what grew or shrank most (artists, tracks, shows, hours of the day). Two caveats for the default:
    1. The latest year is partial (the export ends mid-September). Proposal: compare **shares** of each year's listening, not raw hours, and offer a same-window comparison (1 Jan → the export end date in both years).
-   2. Thin years (very few plays, whole months missing) make deltas meaningless. Proposal: flag low-coverage years in the selector. I need to know why those months are empty before reading them as "no listening".
+   2. Thin years (very few plays, whole months missing) make deltas meaningless. Proposal: flag low-coverage years in the selector. Answered 2026-11-20: before the paid plan (around 2021) Spotify was a minor source (free plan, little use; most listening was a personal MP3 library), so pre-2021 years are labelled "free plan era" and a delta involving them says more about switching apps than about taste.
 
 Implementation note: the site gets per-year aggregates for every entity above a small threshold, not top-N lists (an artist outside one year's top 10 still needs a value for the delta). The browser computes the deltas, so there is one file per view instead of one per pair of years.
 
@@ -74,7 +74,7 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 
 ## Open questions for Bruno
 
-1. The thin years and missing months: another service, another account, or really no listening?
+1. ~~The thin years and missing months~~: answered (free plan, little use until the paid plan around 2021; see A.6).
 2. Delta default: shares + same-window comparison for the partial year, OK?
 3. Lyrics: fetch for every track or only tracks with counted plays (or a minimum number of plays)?
 4. Sentiment database in `../earprint-data` (private) with only aggregates on the site, OK? Or should a per-song list be public too?
