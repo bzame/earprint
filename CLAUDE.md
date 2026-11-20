@@ -4,7 +4,7 @@ Analyses of Bruno's Spotify extended streaming history. Private for now, **will 
 
 ## Hard rules
 
-- **No personal data in this repo, ever.** Raw export, caches and intermediate outputs live in `../earprint-data` (plain folder, not a repo, synced via OneDrive through a junction; path override `EARPRINT_DATA`). See `docs/decisions/data-location.md`.
+- **No personal data in this repo, ever.** Raw export, caches and intermediate outputs live in `../earprint-data` (plain folder, not a repo, synced via OneDrive with `sync_folders.py`; path override `EARPRINT_DATA`). See `docs/decisions/data-location.md`.
 - **Results belong to the site, not here**: statistics, sentiment results and chart data are written to `../bzame-site/data/earprint/` (override `EARPRINT_SITE_DATA`), only aggregates a page actually shows. This repo documents their structure (`docs/outputs.md`) but never commits real outputs (`docs/decisions/outputs-location.md`). Changing an output's structure means updating the site templates that read it, in the same piece of work.
 - **Never output `ip_addr`** (present in every export row) or anything derived from it (locations finer than `conn_country`). Same for `platform` device strings beyond a coarse device type.
 - No notebooks for now (`docs/decisions/tooling.md`). If they come in: `nbstripout` as a git filter first; saved outputs leak data.
@@ -34,15 +34,15 @@ Windows, PowerShell 5.1, Smart App Control on (signed python.org Python only; it
 
 Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`), **gitignored** (decided 2026-11-20): they may reference findings from personal data.
 
-**Synced folders** (global rule "Sync across devices with OneDrive", conflict rules included): both are directory junctions into `$env:OneDriveConsumer\bzame-claude-synch\earprint\`. On a new host, before working:
+**Synced folders** (global rule "Sync across devices with OneDrive": local copies + sync script, conflicts to Bruno): `../earprint-data` and `_claude/` are real local folders, synced with `$env:OneDriveConsumer\bzame-claude-synch\earprint\` (`data\`, `_claude\`). At session start (and at the end if they changed), dry run first, `--apply` only if it reports nothing but push / pull:
 
 ```powershell
 $s = Join-Path $env:OneDriveConsumer 'bzame-claude-synch\earprint'
-New-Item -ItemType Junction -Path ..\earprint-data -Target "$s\data"
-New-Item -ItemType Junction -Path _claude -Target "$s\_claude"
+python -I ..\bz-claude-tools\sync_folders.py ..\earprint-data "$s\data"
+python -I ..\bz-claude-tools\sync_folders.py _claude "$s\_claude"
 ```
 
-BRUNO-APP: junctions created 2026-11-20; the pre-sync copy is in `../earprint-data.bak-2026-11-20` (identical by hash, can be deleted once Bruno has checked).
+On a new host the same commands with `--apply` create the local folders.
 
 ## State (2026-11-20)
 

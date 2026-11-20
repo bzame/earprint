@@ -27,4 +27,4 @@ Revisit (ii) if non-regenerable personal data appears (e.g. hand-made genre labe
 
 Update 2026-11-20: outputs no longer go to `site-data/` but to the site's own data folder (`outputs-location.md`).
 
-Update 2026-11-20: the folder is synced across PCs with OneDrive. It physically lives in the personal OneDrive and `../earprint-data` is a directory junction to it, so the code's default path doesn't change (host setup in `CLAUDE.md`).
+Update 2026-11-20: the folder is synced across PCs with OneDrive. `../earprint-data` stays a real local folder (the code's default path doesn't change); a copy lives in the personal OneDrive and the two are kept in step by `bz-claude-tools/sync_folders.py`, which leaves conflicts to Bruno (first set up with junctions, replaced the same day: `bz-claude-tools/docs/decisions/folder-sync.md`; commands in `CLAUDE.md`).
