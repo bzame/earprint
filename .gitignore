@@ -1,0 +1,26 @@
+# --- Personal data: never commit (this repo will be public, and so will its history) ---
+# Raw data lives outside the repo, in ../earprint-data (see docs/decisions/data-location.md).
+# These rules are a safety net in case export files are copied in by mistake.
+Streaming_History_*.json
+StreamingHistory*.json
+ReadMeFirst_*.pdf
+my_spotify_data*/
+*.zip
+data/
+cache/
+*.local.*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
