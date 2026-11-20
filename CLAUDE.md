@@ -34,22 +34,14 @@ Windows, PowerShell 5.1, Smart App Control on (signed python.org Python only; it
 
 Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`), **gitignored** (decided 2026-11-20): they may reference findings from personal data.
 
-**Synced folders** (global rule "Sync across devices with OneDrive": local copies + sync script, conflicts to Bruno): `../earprint-data` and `_claude/` are real local folders, synced with `$env:OneDriveConsumer\bzame-claude-synch\earprint\` (`data\`, `_claude\`). At session start (and at the end if they changed), dry run first, `--apply` only if it reports nothing but push / pull:
-
-```powershell
-$s = Join-Path $env:OneDriveConsumer 'bzame-claude-synch\earprint'
-python -I ..\bz-claude-tools\sync_folders.py ..\earprint-data "$s\data"
-python -I ..\bz-claude-tools\sync_folders.py _claude "$s\_claude"
-```
-
-On a new host the same commands with `--apply` create the local folders.
+**Synced folders**: `../earprint-data` and `_claude/` are real local folders, synced with `$env:OneDriveConsumer\bzame-claude-synch\earprint\` by the `sync` skill (`python -I ..\bz-claude-tools\sync_folders.py --project`; pairs in `.sync-folders.json`). Run it at session start; the `handoff` skill runs it at the end. Conflicts go to Bruno (global rule "Sync across devices with OneDrive"). On a new host, `--apply` creates the local folders.
 
 ## State (2026-11-20)
 
-Decisions on name, data location (synced via OneDrive with `sync_folders.py`), tooling, where results live. Strategy in `docs/strategy.md` (draft; progress and findings at its top). **Steps 0–2 done**: `load.py`, `sample.py`, `stats.py` (two levels, music and podcasts; per-year totals, per-entity tables for deltas, monthly series with changepoints, rhythm, exploration measures, obsessions), CLI `summary` / `stats` / `delta` / `make-sample`; 36 tests passing. Real outputs written to `../bzame-site/data/earprint/` (structure: `docs/outputs.md`). Site page section drawn by `bzame-site/assets/js/earprint.js` (shortcode `earprint`): checked in a standalone harness in headless Chrome (three themes, year / compare / podcasts views, no JS errors); **not yet built with Hugo** (not installed on BRUNO-APP). Dependencies: polars 2.1.0 (pinned), tzdata.
+Decisions on name, data location (synced via OneDrive with `sync_folders.py`), tooling, where results live. Strategy in `docs/strategy.md` (draft; progress and findings at its top). **Steps 0–2 done**: `load.py`, `sample.py`, `stats.py` (two levels, music and podcasts; per-year totals, per-entity tables for deltas, monthly series with changepoints, rhythm, exploration measures, obsessions), CLI `summary` / `stats` / `delta` / `make-sample`; 36 tests passing. Real outputs written to `../bzame-site/data/earprint/` (structure: `docs/outputs.md`). Site page section drawn by `bzame-site/assets/js/earprint.js` (shortcode `earprint`): checked in a standalone harness in headless Chrome (three themes, year / compare / podcasts views, no JS errors); draft Hugo build passes (2026-11-20), not yet reviewed in `hugo server`. Dependencies: polars 2.1.0 (pinned), tzdata.
 
 ## Next
 
-1. Bruno reviews the page ("What the data says", `review: true` in `bzame-site/content/projects/spotify/index.md`) and the charts, ideally with `hugo server` (needs `winget install Hugo.Hugo.Extended` on BRUNO-APP).
+1. Bruno reviews the page ("What the data says", `review: true` in `bzame-site/content/projects/spotify/index.md`) and the charts with `hugo server -D` in `../bzame-site` (Hugo installed on BRUNO-APP 2026-11-20; a draft build passes).
 2. Go-public milestone (`docs/strategy.md`): licence, README for outside users, scan of the whole history for personal data.
 3. Then step 3 (D3 sessions and the rest of D5) or straight to step 4 (lyrics sentiment): Bruno's call.
