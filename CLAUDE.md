@@ -42,6 +42,6 @@ Decisions on name, data location (synced via OneDrive with `sync_folders.py`), t
 
 ## Next
 
-1. Bruno reviews the page ("What the data says", `review: true` in `bzame-site/content/projects/spotify/index.md`) and the charts with `hugo server -D` in `../bzame-site` (Hugo installed on BRUNO-APP 2026-11-20; a draft build passes).
+1. ~~Page review~~: approved and **published 2026-11-21** (https://bzame.github.io/projects/spotify/). Bruno's review added, in the site's `assets/js/earprint.js` only (no change to the outputs): a year dropdown, colour modes on the top lists (by year, by artist), the heatmap's compare mode (change in share), five tiles in a row.
 2. Go-public milestone (`docs/strategy.md`): licence, README for outside users, scan of the whole history for personal data.
 3. Then step 3 (D3 sessions and the rest of D5) or straight to step 4 (lyrics sentiment): Bruno's call.
