@@ -65,3 +65,28 @@ Series:
 `monthly` and `rhythm`: as in `music.json`.
 
 Not published: a "finished episodes" share. In 2023 most podcast plays end with `endplay` instead of `trackdone` (an app change, not a habit), and the export has no episode lengths, so there is no reliable measure.
+
+## `sessions.json`
+
+The one file that spans music and podcasts (`docs/decisions/sessions.md`): sessions are about time, not content, and every figure is split by session type, so the two levels are never summed without the split being visible.
+
+A **session** is a run of plays (music and podcast, sorted by start; start = `ts` − `ms_played`, assuming no pause) where no gap between the end of the listening so far and the next start exceeds `gap_minutes` (30). Its **type** is `music` (music plays only), `podcast` (podcast plays only) or `mixed`.
+
+| Field | Meaning |
+|---|---|
+| `gap_minutes` | the split threshold (also in `meta.thresholds.session_gap_minutes`) |
+| `length_bins_minutes` | upper edges of the length bins; the last bin is open (≥ the last edge) |
+| `totals[key][type]` | `sessions`, `hours` (listening time, not span), `median_minutes` (span from first start to last end; `null` with no sessions) |
+| `length[key][type]` | counts per length bin (`len(length_bins_minutes) + 1` values), by span |
+| `start_hour[key][type]` | 24 counts, Rome local hour of the session's start |
+| `starts[key][type]` | `{reason: sessions}`, the first play's `reason_start`, most frequent first |
+| `ends[key][type]` | `{reason: sessions}`, the last play's `reason_end`, most frequent first |
+
+`key` is `"all"` or a year (the year of the session's start); all three types are always present, with zeros.
+
+Reasons are Spotify's raw codes (`trackdone`, `clickrow`, `appload`, `playbtn`, `fwdbtn`, `endplay`, `logout`, …); Spotify's ReadMe gives no definitions beyond a few examples, so the page shows the codes without inventing glosses. Two additions:
+
+- `queued`: the session starts with one song, then a podcast whose `reason_start` is `trackdone` or `fwdbtn` (the podcast came from the queue; the song only filled the wait). A `clickrow` there is not counted.
+- `unknown`: the code is missing in the export.
+
+Caveat: a session that starts with `trackdone` usually means playback was paused for more than 30 minutes, so the computed start moved past the gap and the session split there; the true start was earlier.

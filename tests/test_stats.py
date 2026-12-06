@@ -2,6 +2,7 @@ import json
 import re
 from datetime import datetime, timedelta
 
+import polars as pl
 import pytest
 
 from earprint import load, paths, stats
@@ -53,11 +54,46 @@ def test_months_are_continuous():
     assert stats._months("2024-11", "2025-02") == ["2024-11", "2024-12", "2025-01", "2025-02"]
 
 
+def _plays(rows: list[tuple]) -> pl.DataFrame:
+    """Plays from (start, minutes, kind, reason_start, reason_end); start as "HH:MM" on 2025-03-01."""
+    out = []
+    for start, minutes, kind, rs, re_ in rows:
+        t0 = datetime(2025, 3, 1, int(start[:2]), int(start[3:]))
+        out.append({"start": t0, "end": t0 + timedelta(minutes=minutes), "ms_played": minutes * 60_000,
+                    "kind": kind, "reason_start": rs, "reason_end": re_, "year": 2025})
+    return pl.DataFrame(out)
+
+
+def test_session_table():
+    s = stats.session_table(_plays([
+        # 1: one song, then a podcast from the queue, then the playlist fills the time
+        ("08:00", 4, "music", "clickrow", "trackdone"),
+        ("08:04", 40, "podcast", "trackdone", "trackdone"),
+        ("08:44", 4, "music", "trackdone", "endplay"),
+        # 2: 31 min later; a song, then a podcast tapped (not queued); gap of exactly 30 min stays inside
+        ("09:19", 4, "music", "playbtn", "endplay"),
+        ("09:53", 20, "podcast", "clickrow", "logout"),
+        # 3: next session, podcast only
+        ("12:00", 30, "podcast", "appload", "trackdone"),
+    ]))
+    assert s["type"].to_list() == ["mixed", "mixed", "podcast"]
+    assert s["start_reason"].to_list() == ["queued", "playbtn", "appload"]
+    assert s["end_reason"].to_list() == ["endplay", "logout", "trackdone"]
+    assert s["minutes"].to_list() == [48.0, 54.0, 30.0]
+    assert s["hour"].to_list() == [8, 9, 12]
+
+
+def test_session_length_bins():
+    assert stats._length_bin(0) == 0
+    assert stats._length_bin(10) == 1  # upper edges are exclusive
+    assert stats._length_bin(500) == len(stats.LENGTH_BINS)
+
+
 # --- built output, on the synthetic sample -------------------------------------------------------
 
 
 def test_levels_and_years(out):
-    assert set(out) == {"meta", "music", "podcasts"}  # no "overall" level
+    assert set(out) == {"meta", "music", "podcasts", "sessions"}  # no "overall" level
     years = [y["year"] for y in out["meta"]["years"]]
     assert years == [2024, 2025]
     assert all(y["era"] == "paid" for y in out["meta"]["years"])
@@ -80,6 +116,18 @@ def test_monthly_series(out):
     assert mo["onset"] == mo["months"][0]
 
 
+def test_sessions_are_consistent(out):
+    s = out["sessions"]
+    for t in stats.SESSION_TYPES:
+        assert s["totals"]["all"][t]["sessions"] == sum(s["totals"][y][t]["sessions"] for y in ("2024", "2025"))
+        for k in s["totals"]:
+            n = s["totals"][k][t]["sessions"]
+            assert sum(s["length"][k][t]) == sum(s["start_hour"][k][t]) == n
+            assert sum(s["starts"][k][t].values()) == sum(s["ends"][k][t].values()) == n
+    music_h = out["music"]["totals"]["all"]["hours"] + out["podcasts"]["totals"]["all"]["hours"]
+    assert sum(s["totals"]["all"][t]["hours"] for t in stats.SESSION_TYPES) == pytest.approx(music_h, abs=0.05)
+
+
 def test_output_is_private(out):
     raw = json.dumps(out, ensure_ascii=False)
     assert "192.0.2." not in raw  # no IP
@@ -100,5 +148,5 @@ def test_delta_on_shares(out):
 
 def test_write(tmp_path):
     written = stats.write(load.load(paths.REPO_ROOT / "sample-data"), tmp_path)
-    assert sorted(p.name for p in written) == ["meta.json", "music.json", "podcasts.json"]
+    assert sorted(p.name for p in written) == ["meta.json", "music.json", "podcasts.json", "sessions.json"]
     assert json.loads((tmp_path / "meta.json").read_text(encoding="utf-8"))["paid_from"] == stats.PAID_FROM

@@ -11,10 +11,14 @@ Conventions:
 - skip rates only from the first year with any skip (`skipped` is always false before).
 - devices: `tv` is folded into `other` (Bruno's call: devices beyond phone /
   computer / tablet stay private).
+- sessions are the one table across both levels (decision `docs/decisions/sessions.md`):
+  a session is about time, not content, so each one is labelled music / podcast / mixed
+  and every figure is split by that label.
 """
 
 import json
 import math
+import statistics
 from datetime import date
 from pathlib import Path
 
@@ -29,6 +33,10 @@ RAREFY_N = 150  # plays per year for the volume-independent artist count
 BURST_DAYS = 7  # window for "obsessions"
 TOP_BURSTS = 20
 MIN_SEGMENT = 3  # months on each side of a changepoint
+SESSION_GAP_MINUTES = 30  # a longer gap between two plays starts a new session
+LENGTH_BINS = [10, 20, 30, 45, 60, 90, 120, 180]  # session length bins, upper edges in minutes
+QUEUED_FROM = ("trackdone", "fwdbtn")  # a podcast reached from the queue, not tapped
+SESSION_TYPES = ("music", "podcast", "mixed")
 
 H = 3_600_000  # ms per hour
 
@@ -349,6 +357,93 @@ def podcasts(df: pl.DataFrame, months: list[str]) -> dict:
     return {"totals": totals, "shows": shows, "monthly": _monthly(p, months), "rhythm": _rhythm(p)}
 
 
+# --- sessions (across levels) --------------------------------------------------------------
+
+
+def session_table(df: pl.DataFrame) -> pl.DataFrame:
+    """One row per session: music and podcast plays split where a gap exceeds SESSION_GAP_MINUTES.
+
+    Columns: `year` (of the first play), `hour` (start hour, local), `minutes` (first start ->
+    last end), `ms` (listening time), `type` (music / podcast / mixed), `start_reason`,
+    `end_reason`. A session opened by a single song followed by a podcast reached from the
+    queue counts as started by that podcast: `start_reason` is `queued` (Bruno's habit: queue
+    a podcast behind a playlist, which then fills the remaining time).
+    """
+    p = df.filter(pl.col("kind").is_in(["music", "podcast"])).sort("start", maintain_order=True)
+    gap = pl.col("start") - pl.col("end").shift(1).cum_max()
+    p = p.with_columns(sid=(gap.is_null() | (gap > pl.duration(minutes=SESSION_GAP_MINUTES))).cum_sum())
+    s = p.group_by("sid", maintain_order=True).agg(
+        year=pl.col("year").first(),
+        first=pl.col("start").first(),
+        last=pl.col("end").max(),
+        ms=pl.col("ms_played").sum(),
+        n_music=(pl.col("kind") == "music").sum(),
+        n_podcast=(pl.col("kind") == "podcast").sum(),
+        kind_0=pl.col("kind").first(),
+        kind_1=pl.col("kind").slice(1, 1).first(),
+        reason_0=pl.col("reason_start").first(),
+        reason_1=pl.col("reason_start").slice(1, 1).first(),
+        end_reason=pl.col("reason_end").last(),
+    )
+    queued = (pl.col("kind_0") == "music") & (pl.col("kind_1") == "podcast") & pl.col("reason_1").is_in(QUEUED_FROM)
+    return s.select(
+        "year",
+        hour=pl.col("first").dt.hour(),
+        minutes=(pl.col("last") - pl.col("first")).dt.total_seconds() / 60,
+        ms="ms",
+        type=pl.when(pl.col("n_podcast") == 0)
+        .then(pl.lit("music"))
+        .when(pl.col("n_music") == 0)
+        .then(pl.lit("podcast"))
+        .otherwise(pl.lit("mixed")),
+        start_reason=pl.when(queued).then(pl.lit("queued")).otherwise(pl.col("reason_0").fill_null("unknown")),
+        end_reason=pl.col("end_reason").fill_null("unknown"),
+    )
+
+
+def _length_bin(minutes: float) -> int:
+    return next((i for i, edge in enumerate(LENGTH_BINS) if minutes < edge), len(LENGTH_BINS))
+
+
+def sessions(df: pl.DataFrame) -> dict:
+    s = session_table(df)
+    keys = ["all"] + [str(y) for y in _years(s)]
+    acc = {k: {t: {"ms": 0, "minutes": [], "length": [0] * (len(LENGTH_BINS) + 1), "hour": [0] * 24,
+                   "starts": {}, "ends": {}} for t in SESSION_TYPES} for k in keys}
+    for r in s.iter_rows(named=True):
+        for k in ("all", str(r["year"])):
+            a = acc[k][r["type"]]
+            a["ms"] += r["ms"]
+            a["minutes"].append(r["minutes"])
+            a["length"][_length_bin(r["minutes"])] += 1
+            a["hour"][r["hour"]] += 1
+            a["starts"][r["start_reason"]] = a["starts"].get(r["start_reason"], 0) + 1
+            a["ends"][r["end_reason"]] = a["ends"].get(r["end_reason"], 0) + 1
+
+    def ranked(d: dict) -> dict:
+        return dict(sorted(d.items(), key=lambda kv: (-kv[1], kv[0])))
+
+    return {
+        "gap_minutes": SESSION_GAP_MINUTES,
+        "length_bins_minutes": LENGTH_BINS,
+        "totals": {
+            k: {
+                t: {
+                    "sessions": len(a["minutes"]),
+                    "hours": _h(a["ms"]),
+                    "median_minutes": round(statistics.median(a["minutes"]), 1) if a["minutes"] else None,
+                }
+                for t, a in acc[k].items()
+            }
+            for k in keys
+        },
+        "length": {k: {t: a["length"] for t, a in acc[k].items()} for k in keys},
+        "start_hour": {k: {t: a["hour"] for t, a in acc[k].items()} for k in keys},
+        "starts": {k: {t: ranked(a["starts"]) for t, a in acc[k].items()} for k in keys},
+        "ends": {k: {t: ranked(a["ends"]) for t, a in acc[k].items()} for k in keys},
+    }
+
+
 def meta(df: pl.DataFrame) -> dict:
     first, last = df["end"].min(), df["end"].max()
     years = []
@@ -376,13 +471,14 @@ def meta(df: pl.DataFrame) -> dict:
             "min_show_hours_published": MIN_SHOW_HOURS,
             "rarefy_plays": RAREFY_N,
             "obsession_window_days": BURST_DAYS,
+            "session_gap_minutes": SESSION_GAP_MINUTES,
         },
     }
 
 
 def build(df: pl.DataFrame) -> dict[str, dict]:
     mo = _months(df["end"].min().strftime("%Y-%m"), df["end"].max().strftime("%Y-%m"))
-    return {"meta": meta(df), "music": music(df, mo), "podcasts": podcasts(df, mo)}
+    return {"meta": meta(df), "music": music(df, mo), "podcasts": podcasts(df, mo), "sessions": sessions(df)}
 
 
 def write(df: pl.DataFrame, out: Path | None = None) -> list[Path]:
