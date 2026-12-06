@@ -12,10 +12,11 @@ Status: **draft, review: true** (2026-11-20). Bruno's calls are marked *(B)*; th
 
 ## Progress
 
-| Step | Status (2026-11-20) |
+| Step | Status (2026-12-06) |
 |---|---|
 | 0–1 | done: package, loader, synthetic sample, tests |
-| 2 | done, page awaiting Bruno's review: A (all six points) plus D1 (new artists, "obsessions"), D2 (rarefied artists, effective number, top-10 share), D4 (skip rate) and part of D5 (podcast shows, video share), at two levels (music, podcasts; no "overall", Bruno's call). Changepoints on monthly hours (two-level binary segmentation). Not done: D3 sessions (they mix music and podcasts), same-window comparison for the partial year (the page compares shares instead and doesn't compare volumes when a year is partial) |
+| 2 | done, page published 2026-11-21: A (all six points) plus D1 (new artists, "obsessions"), D2 (rarefied artists, effective number, top-10 share), D4 (skip rate) and part of D5 (podcast shows, video share), at two levels (music, podcasts; no "overall", Bruno's call). Changepoints on monthly hours (two-level binary segmentation). Not done: same-window comparison for the partial year (the page compares shares instead and doesn't compare volumes when a year is partial) |
+| 3 | in progress. D3 sessions done (`sessions.json`, one table labelled music / podcast / mixed, `docs/decisions/sessions.md`; `queued` starts for a song then a queued podcast); site section drawn, awaiting Bruno's review. Still to do: D4 rest (most-skipped songs, skips vs shuffle), D5 rest (show lifetimes, music vs podcast share over time) |
 
 Findings so far (Bruno's guesses, tested):
 
