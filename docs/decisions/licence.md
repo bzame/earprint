@@ -23,3 +23,9 @@ Context (2026-12-06): go-public milestone (`docs/strategy.md`). The repo holds c
 
 - Pros: derived tools stay open.
 - Cons: deters reuse of small helpers; nothing here needs copyleft protection.
+
+## Choice
+
+**2026-12-06: i, MIT for everything in the repo** (Bruno's call). `LICENSE` at the root, `Copyright (c) 2026 Bruno Zamengo`, as in `bz-quaderno-statistica`. It covers code, docs and the synthetic `sample-data/`; it does not cover the results published on the site (they are not in this repo), nor Spotify's export format or names ("Spotify" is a trademark of Spotify AB; the project is not affiliated with it).
+
+Alternative kept: iii (MIT + CC BY 4.0 for `docs/`), if the docs ever grow into standalone articles worth citing.
