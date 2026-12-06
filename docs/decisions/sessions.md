@@ -25,4 +25,8 @@ The problem: the published outputs keep music and podcasts apart, with no "overa
 
 ## Choice
 
-*To decide (Bruno).* Claude's recommendation: **i**.
+**2026-12-06: i, one session table labelled music / podcast / mixed** (Bruno's call: "I often like to put podcasts between music"). Sessions are about time, not content: the one exception to the "no overall level" rule, and every figure stays split by the label.
+
+Rule added with the choice (Bruno): a common way to start is to play a playlist and queue a podcast, so one song plays, then the podcast, then the playlist fills the remaining time. The real start is the podcast. A session counts as **started by a queued podcast** when its first play is a single song and the second is a podcast whose `reason_start` is `trackdone` or `fwdbtn` (it came from the queue, not from a tap); its start reason is published as `queued` and its lead kind as podcast. A podcast tapped while the first song plays (`clickrow`) is not counted: intent can't be told apart from a change of mind.
+
+Alternatives kept: ii (sessions per level, if a level ever needs its own sittings, e.g. podcast-only listening habits) and iii (pure sessions only).
