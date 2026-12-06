@@ -42,5 +42,5 @@ Decisions on name, data location (synced via OneDrive with `sync_folders.py`), t
 
 ## Next
 
-1. Go-public milestone (`docs/strategy.md`): licence, README for outside users, scan of the whole history for personal data.
+1. Go-public milestone (`docs/strategy.md`): README for outside users, then Bruno flips the repo to public. Done 2026-12-06: history scan (two lines hinting at a private device removed by a history rewrite, force-pushed; backup bundle in `../earprint-data`), MIT licence (`docs/decisions/licence.md`). The other PC needs `git fetch` + `git reset --hard origin/main` (rewritten history).
 2. Then step 3 (D3 sessions and the rest of D5) or straight to step 4 (lyrics sentiment): Bruno's call.
