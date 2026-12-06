@@ -93,4 +93,4 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 2. Delta default: implemented as shares; volumes aren't compared when a year is partial. Same-window comparison still open: worth adding?
 3. Lyrics: fetch for every track or only tracks with counted plays (or a minimum number of plays)?
 4. Sentiment database in `../earprint-data` (private) with only aggregates on the site, OK? Or should a per-song list be public too?
-5. Licence for the public repo (e.g. MIT for code): to decide at the milestone.
+5. ~~Licence for the public repo~~: MIT, decided 2026-12-06 (`docs/decisions/licence.md`).

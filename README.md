@@ -37,3 +37,7 @@ Try it without your own data:
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m earprint summary --data sample-data
 ```
+
+## Licence
+
+MIT (`LICENSE`): code, docs and the synthetic sample. The results shown on the site are not in this repo and not covered by it. Not affiliated with Spotify; "Spotify" is a trademark of Spotify AB.
