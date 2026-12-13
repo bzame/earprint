@@ -51,7 +51,7 @@ Implementation note: the site gets per-year aggregates for every entity above a 
 
 Direction *(B)*, 2026-12-12: use a source whose terms allow temporary download for analysis: fetch the text, turn it into a sentiment vector, keep the vector, drop the text.
 
-To decide before step 4 (decision notes with options):
+Decided 2026-12-13: LRCLIB, with STLyrics as fallback (`decisions/lyrics-source.md`); `cardiffnlp/twitter-xlm-roberta-base-sentiment` run locally (`decisions/sentiment-model.md`). The questions as they were:
 1. **Lyrics source** and its terms of use. Candidates to verify: LRCLIB (open lyrics database with a public API), Musixmatch API (partial lyrics on the free plan), Genius (its API gives song pages, not lyrics; scraping them is against its terms). The rule is to read the current terms first.
 2. **Sentiment model**, multilingual (many titles are Italian): a transformer model (torch has a 3.15 wheel; Smart App Control not tested), an LLM through an API (no local DLLs; sends the lyrics to a third party), or a lexicon (weak outside English).
 
@@ -109,6 +109,6 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 
 1. ~~The thin years and missing months~~: answered (free plan, little use until the paid plan around 2021; see A.6).
 2. ~~Delta default~~: shares, and when the latest year is in the pair both years run 1 Jan → the export's end date, volumes included (2026-12-13).
-3. Lyrics: fetch for every track or only tracks with counted plays (or a minimum number of plays)?
-4. Sentiment database in `../earprint-data` (private) with only aggregates on the site, OK? Or should a per-song list be public too?
+3. ~~Lyrics: fetch for every track or only tracks with counted plays (or a minimum number of plays)?~~ Only tracks with at least one counted play (≥ 30 s), decided 2026-12-13.
+4. ~~Sentiment database in `../earprint-data` (private) with only aggregates on the site, OK? Or should a per-song list be public too?~~ Private, aggregates only, decided 2026-12-13; a more structured store is backlog item 6.
 5. ~~Licence for the public repo~~: MIT, decided 2026-12-06 (`docs/decisions/licence.md`).

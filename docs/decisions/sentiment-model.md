@@ -29,4 +29,11 @@ Feasibility check, 2026-12-13 (BRUNO, Python 3.14, CPU): torch 2.15.0+cpu and tr
 
 ## Choice
 
-_To be recorded in a separate commit._
+**2026-12-13: i, `cardiffnlp/twitter-xlm-roberta-base-sentiment` run locally** (Bruno's call, on Claude's recommendation).
+
+- Polarity = P(positive) − P(negative), label = the most likely class. Songs longer than the model's limit are split by stanza; the stanza scores are averaged, weighted by length.
+- Reproducibility: pin the model revision and the package versions; record `model` and `scored_on` per song in the song database (`docs/strategy.md`, B.4).
+- torch and transformers go in an optional extra (`pip install -e .[lyrics]`), so the rest of the project doesn't need them.
+- Before use: re-read the model card and its licence.
+
+Alternatives kept: ii (a local LLM through Ollama) as a later add-on for emotions and themes, once it is installed and tested; iii (hosted API) if figurative language proves too hard for i; iv (lexicon) not planned.

@@ -42,4 +42,11 @@ About 8 of the 11 not found are instrumental too (soundtracks, classical, ambien
 
 ## Choice
 
-_To be recorded in a separate commit._
+**2026-12-13: i, LRCLIB as the main source, with ii (STLyrics) as the fallback** (Bruno's call, on Claude's recommendation; Bruno's reading: scraping is not forbidden by these sites' terms).
+
+- Client: `User-Agent: earprint/0.1 (https://github.com/bzame/earprint)`; requests one at a time with a pause of about 0.5 s; `Retry-After` always honoured. A full run is ~7,000 lookups, so about two hours.
+- Matching: search by title and artist and accept a result only when the normalised artist name matches; the rest are marked `not_found`, or kept for review in the song database when the match is uncertain.
+- Fallback: STLyrics only for tracks LRCLIB doesn't have and doesn't flag as instrumental, after a look at what those misses are (most are instrumental music that no source would have).
+- Scope: music tracks with at least one counted play (≥ 30 s) (Bruno, 2026-12-13).
+
+Alternatives kept: iii (AZLyrics) if its terms can be read and allow it; iv (Musixmatch) only with a plan that returns full lyrics.
