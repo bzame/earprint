@@ -47,5 +47,5 @@ Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`),
 
 ## Next
 
-1. Publish the site changes (site session, on Bruno's go-ahead).
+1. In a `bzame-site` session: publish the pending changes (on Bruno's go-ahead), then reorganise the long Spotify page (its `CLAUDE.md`, Open).
 2. Step 4 (lyrics sentiment): decide the source and the model first. Backlog (`docs/strategy.md`): page structure, music genres, podcast themes, stopped following vs no new episodes, audio analysis.
