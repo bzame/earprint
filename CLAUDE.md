@@ -42,10 +42,9 @@ Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`),
 2. **Steps 0–3 done** (D5 and the same-dates comparison on 2026-12-13): `load.py`, `sample.py`, `stats.py`, CLI `summary` / `stats` / `delta` / `make-sample`; 44 tests. Dependencies: polars 2.1.0 (pinned), tzdata. MIT licence (`docs/decisions/licence.md`).
 3. **Site**: https://bzame.github.io/projects/spotify/ is live, drawn by `bzame-site/assets/js/earprint.js` (shortcode `earprint`), with the sessions and skips sections; data in the site's `data/earprint/` (structure: `docs/outputs.md`).
 4. Skips are recorded from 2022-10 only. Sessions: `docs/decisions/sessions.md`. Plan, progress and findings: `docs/strategy.md`.
-5. D5 and the same-dates comparison are committed in `bzame-site`, **not published** (needs Bruno's go-ahead).
+5. D5 and the same-dates comparison are published (2026-12-13). The page is now in four tabs (How much, What, When, How I listen; decision `bzame-site/docs/decisions/spotify-page.md`): new charts go in one tab, genres and podcast themes in "What I listen to".
 6. Site publishing isn't done from this project's sessions: commit in `bzame-site`, then hand over.
 
 ## Next
 
-1. In a `bzame-site` session: publish the pending changes (on Bruno's go-ahead), then reorganise the long Spotify page (its `CLAUDE.md`, Open).
-2. Step 4 (lyrics sentiment): decide the source and the model first. Backlog (`docs/strategy.md`): page structure, music genres, podcast themes, stopped following vs no new episodes, audio analysis.
+1. Step 4 (lyrics sentiment): decide the source and the model first. Backlog (`docs/strategy.md`): music genres, podcast themes, stopped following vs no new episodes, audio analysis.

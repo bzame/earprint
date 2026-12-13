@@ -80,7 +80,7 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 
 1. **Music (audio) analysis** *(B)*, 2026-12-12: a possible side branch, to discuss. Find similarities between songs from the music itself, not the lyrics, e.g. with pathlet or other time-series clustering techniques (also a way for Bruno to learn them). First open point: where the audio or audio features come from.
 2. **Stopped following or no new episodes?** *(B)*, 2026-12-13 (from D5): for each show, tell apart the two where feasible. Needs each show's release dates from outside the export (to check: podcast RSS feeds and their terms).
-3. **Page structure** *(B)*, 2026-12-13: the site page is becoming very long. Reorganise it into subpages or grouped sections.
+3. ~~**Page structure** *(B)*, 2026-12-13: the site page is becoming very long. Reorganise it into subpages or grouped sections.~~ Done 2026-12-13: four tabs (decision `bzame-site/docs/decisions/spotify-page.md`).
 4. **Genre level for music** *(B)*, 2026-12-13: music is split by artist and track only; add a genre level. Builds on D6 (genres and tags from open sources, step 5), which this would make a planned item.
 5. **Themes for podcasts** *(B)*, 2026-12-13: podcasts are flat; if feasible, group shows by theme (news, geopolitics, history, …). The export has no category field. To check: the categories in the shows' RSS feeds, or a hand-made list (53 published shows).
 
