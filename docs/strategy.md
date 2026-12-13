@@ -16,7 +16,7 @@ Status: **draft, review: true** (2026-11-20). Bruno's calls are marked *(B)*; th
 |---|---|
 | 0–1 | done: package, loader, synthetic sample, tests |
 | 2 | done, page published 2026-11-21: A (all six points) plus D1 (new artists, "obsessions"), D2 (rarefied artists, effective number, top-10 share), D4 (skip rate) and part of D5 (podcast shows, video share), at two levels (music, podcasts; no "overall", Bruno's call). Changepoints on monthly hours (two-level binary segmentation). Not done: same-window comparison for the partial year (the page compares shares instead and doesn't compare volumes when a year is partial) |
-| 3 | closed 2026-12-13. D3 sessions (`sessions.json`, `docs/decisions/sessions.md`; published 2026-12-06) and D4 skips (published 2026-12-13) done. D5 only in part (podcast shows and video share, from step 2); the rest is in the backlog |
+| 3 | in progress. D3 sessions (`sessions.json`, `docs/decisions/sessions.md`; published 2026-12-06) and D4 skips (published 2026-12-13) done. D5 open: show lifetimes, music vs podcast share over time (podcast shows and video share came with step 2) |
 
 Findings so far (Bruno's guesses, tested):
 
@@ -79,9 +79,7 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 ## Backlog (not planned yet)
 
 1. **Music (audio) analysis** *(B)*, 2026-12-12: a possible side branch, to discuss. Find similarities between songs from the music itself, not the lyrics, e.g. with pathlet or other time-series clustering techniques (also a way for Bruno to learn them). First open point: where the audio or audio features come from.
-2. **Rest of D5** *(B)*, 2026-12-13, not built:
-   1. Show lifetimes, telling apart where feasible a show I stopped following from one with no new episodes. This part needs each show's release dates from outside the export (to check: podcast RSS feeds and their terms).
-   2. Music vs podcast share over time (the export is enough).
+2. **Stopped following or no new episodes?** *(B)*, 2026-12-13 (from D5): for each show, tell apart the two where feasible. Needs each show's release dates from outside the export (to check: podcast RSS feeds and their terms).
 
 ## Development plan
 
