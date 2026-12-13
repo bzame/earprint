@@ -42,5 +42,5 @@ Decisions on name, data location (synced via OneDrive with `sync_folders.py`), t
 
 ## Next
 
-1. Rest of step 3: D5 (show lifetimes: where feasible, stopped following vs no new episodes; music vs podcast share over time). Then step 4 (lyrics sentiment). Backlog: audio analysis (`docs/strategy.md`).
+1. Step 4 (lyrics sentiment): decide the source and the model first. Step 3 is closed (2026-12-13); the rest of D5 and the audio analysis are in the backlog (`docs/strategy.md`).
 2. Go-public milestone, later: README for outside users, re-scan the history added since 2026-12-06, then Bruno flips the repo to public.

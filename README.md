@@ -30,7 +30,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Status: loader, synthetic sample and tests done; descriptive statistics come next (plan in `docs/strategy.md`).
+Status: descriptive statistics, listening sessions and skips are done and [live on the site](https://bzame.github.io/projects/spotify/); lyrics sentiment comes next (plan in `docs/strategy.md`). `python -m earprint stats --data sample-data --out <folder>` writes the site's JSON from the synthetic export.
 
 Try it without your own data:
 
