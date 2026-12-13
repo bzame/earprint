@@ -12,6 +12,8 @@ Conventions, all files:
 
 Changing a field means updating the page that reads it (`../bzame-site/content/projects/spotify/` and its layout) in the same piece of work.
 
+**Same dates** (`*_to_date`): the latest year stops at `meta.last_day_of_year`, so every year is also given cut at that day (1 January → `MM-DD`). The page uses these figures for both years whenever a comparison includes the latest one. A year with no plays in the window is absent. The first year starts mid-year, so comparisons with it stay uneven.
+
 ## `meta.json`
 
 | Field | Meaning |
@@ -26,7 +28,7 @@ Changing a field means updating the page that reads it (`../bzame-site/content/p
 
 ## `music.json`
 
-`totals[year]` (and `totals.all`):
+`totals[year]` (and `totals.all`); `totals_to_date[year]` has the same fields over the same dates of each year:
 
 | Field | Meaning |
 |---|---|
@@ -42,8 +44,8 @@ Tables, every entity with at least `thresholds.min_plays_published` counted play
 
 | Field | Item fields |
 |---|---|
-| `artists[]` | `name`, `hours{year}`, `plays{year}`, `first`, `last` (months), `years_active`, `skip_rate` |
-| `tracks[]` | `name`, `artist`, `hours{year}`, `plays{year}`, `first`, `last` |
+| `artists[]` | `name`, `hours{year}`, `hours_to_date{year}`, `plays{year}`, `first`, `last` (months), `years_active`, `skip_rate` |
+| `tracks[]` | `name`, `artist`, `hours{year}`, `hours_to_date{year}`, `plays{year}`, `first`, `last` |
 | `obsessions[]` | top tracks by most counted plays inside any `obsession_window_days` window (≥ 5): `name`, `artist`, `plays`, `month` |
 
 Skips (`skips`), over the months from `skips_recorded_from` only. `starts` are all plays of any length (most skips come before 30 s), so they are not the `plays` above:
@@ -61,16 +63,21 @@ Series:
 | `monthly` | `months[]`, `hours[]`, `plays[]` (every month of the export, zeros included), `onset` (first month with listening), `changepoints[]` |
 | `monthly.changepoints[]` | `{month, level, hours_per_month_before, hours_per_month_after}`: two-level binary segmentation of monthly hours from `onset` (level 1 = strongest mean shift; level 2 = strongest inside each side) |
 | `rhythm[year]` | 7 × 24 hours, weekday (Monday first) × hour of the play's start |
+| `rhythm_to_date[year]` | the same, over the same dates of each year |
 
-**Deltas** (what grew or shrank between two years) are computed by the page from the tables: share of year *y* = `hours[y] / totals[y].hours`; change = share(y2) − share(y1). `earprint.stats.delta` does the same in Python (`python -m earprint delta artists 2024 2025`).
+**Deltas** (what grew or shrank between two years) are computed by the page from the tables: share of year *y* = `hours[y] / totals[y].hours`; change = share(y2) − share(y1). Shares are of all listening at that level, so each year sums to 100% (the published items sum to less). With the latest year in the pair, the page uses `hours_to_date` and `totals_to_date`. `earprint.stats.delta` does the same in Python (`python -m earprint delta artists 2024 2025`).
 
 ## `podcasts.json`
 
-`totals[year]`: `plays`, `hours`, `shows`, `episodes`, `video_hours_share`, `top_show_share`, `effective_shows`, `devices` (same meanings as above).
+`totals[year]` (and `totals.all`), `totals_to_date[year]`: `plays`, `hours`, `shows`, `episodes`, `video_hours_share`, `top_show_share`, `effective_shows`, `devices` (same meanings as above).
 
-`shows[]` (shows with at least `thresholds.min_show_hours_published` hours): `name`, `hours{year}`, `episodes{year}`, `first`, `last`.
+`shows[]` (shows with at least `thresholds.min_show_hours_published` hours and one counted play): `name`, `hours{year}`, `hours_to_date{year}`, `episodes{year}`, `first`, `last`, `months`.
 
-`monthly` and `rhythm`: as in `music.json`.
+**Show lifetime**: from `first` to `last`, the first and last months with a counted play of the show. `months` is `{YYYY-MM: hours}` for the months with a counted play (all of that month's listening time to the show), so its size is the number of months listened. An end says nothing about why: stopped following and no new episodes look the same.
+
+`monthly`, `rhythm` and `rhythm_to_date`: as in `music.json`.
+
+**Music vs podcast share** over time has no field of its own: the page divides the two levels' `monthly.hours` (and `totals[year].hours` for the yearly table).
 
 Not published: a "finished episodes" share. In 2023 most podcast plays end with `endplay` instead of `trackdone` (an app change, not a habit), and the export has no episode lengths, so there is no reliable measure.
 

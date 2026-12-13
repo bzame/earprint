@@ -38,13 +38,14 @@ Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`),
 
 ## State (2026-12-13)
 
-1. **Public** repo since 2026-12-13. History was rewritten twice (2026-12-06, 2026-12-13): the other PC needs `git fetch` + `git reset --hard origin/main`, not `pull`.
-2. **Steps 0–2 and D3, D4 done; D5 open**: `load.py`, `sample.py`, `stats.py`, CLI `summary` / `stats` / `delta` / `make-sample`; 41 tests. Dependencies: polars 2.1.0 (pinned), tzdata. MIT licence (`docs/decisions/licence.md`).
+1. **Public** repo since 2026-12-13. History was rewritten and the GitHub repo then deleted and recreated (2026-12-13, same URL): on the other PC, `git fetch` + `git reset --hard origin/main` before anything else; never `pull` or push from the old history.
+2. **Steps 0–3 done** (D5 and the same-dates comparison on 2026-12-13): `load.py`, `sample.py`, `stats.py`, CLI `summary` / `stats` / `delta` / `make-sample`; 44 tests. Dependencies: polars 2.1.0 (pinned), tzdata. MIT licence (`docs/decisions/licence.md`).
 3. **Site**: https://bzame.github.io/projects/spotify/ is live, drawn by `bzame-site/assets/js/earprint.js` (shortcode `earprint`), with the sessions and skips sections; data in the site's `data/earprint/` (structure: `docs/outputs.md`).
 4. Skips are recorded from 2022-10 only. Sessions: `docs/decisions/sessions.md`. Plan, progress and findings: `docs/strategy.md`.
-5. Site publishing isn't done from this project's sessions: commit in `bzame-site`, then hand over.
+5. D5 and the same-dates comparison are in the site's working tree, awaiting Bruno's OK on the preview (then commit; publishing is the site session's).
+6. Site publishing isn't done from this project's sessions: commit in `bzame-site`, then hand over.
 
 ## Next
 
-1. D5 (rest of step 3), from the export alone: show lifetimes, music vs podcast share over time.
+1. Commit `bzame-site` once Bruno has seen the preview, then hand over for publishing.
 2. Step 4 (lyrics sentiment): decide the source and the model first. Backlog (`docs/strategy.md`): stopped following vs no new episodes, audio analysis.

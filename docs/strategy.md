@@ -15,8 +15,8 @@ Status: **draft, review: true** (2026-11-20). Bruno's calls are marked *(B)*; th
 | Step | Status (2026-12-13) |
 |---|---|
 | 0–1 | done: package, loader, synthetic sample, tests |
-| 2 | done, page published 2026-11-21: A (all six points) plus D1 (new artists, "obsessions"), D2 (rarefied artists, effective number, top-10 share), D4 (skip rate) and part of D5 (podcast shows, video share), at two levels (music, podcasts; no "overall", Bruno's call). Changepoints on monthly hours (two-level binary segmentation). Not done: same-window comparison for the partial year (the page compares shares instead and doesn't compare volumes when a year is partial) |
-| 3 | in progress. D3 sessions (`sessions.json`, `docs/decisions/sessions.md`; published 2026-12-06) and D4 skips (published 2026-12-13) done. D5 open: show lifetimes, music vs podcast share over time (podcast shows and video share came with step 2) |
+| 2 | done, page published 2026-11-21: A (all six points) plus D1 (new artists, "obsessions"), D2 (rarefied artists, effective number, top-10 share), D4 (skip rate) and part of D5 (podcast shows, video share), at two levels (music, podcasts; no "overall", Bruno's call). Changepoints on monthly hours (two-level binary segmentation). Same-window comparison for the partial year: done 2026-12-13 (chosen over shares alone, *(B)*) |
+| 3 | done. D3 sessions (`sessions.json`, `docs/decisions/sessions.md`; published 2026-12-06) and D4 skips (published 2026-12-13) done. D5 done 2026-12-13: show lifetimes, music vs podcast share over time (podcast shows and video share came with step 2) |
 
 Findings so far (Bruno's guesses, tested):
 
@@ -98,7 +98,7 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 ## Open questions for Bruno
 
 1. ~~The thin years and missing months~~: answered (free plan, little use until the paid plan around 2021; see A.6).
-2. Delta default: implemented as shares; volumes aren't compared when a year is partial. Same-window comparison still open: worth adding?
+2. ~~Delta default~~: shares, and when the latest year is in the pair both years run 1 Jan → the export's end date, volumes included (2026-12-13).
 3. Lyrics: fetch for every track or only tracks with counted plays (or a minimum number of plays)?
 4. Sentiment database in `../earprint-data` (private) with only aggregates on the site, OK? Or should a per-song list be public too?
 5. ~~Licence for the public repo~~: MIT, decided 2026-12-06 (`docs/decisions/licence.md`).

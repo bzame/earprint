@@ -34,8 +34,12 @@ def delta(folder: Path | None, table: str, y1: int | None, y2: int | None, n: in
     level, key = {"artists": ("music", "artists"), "tracks": ("music", "tracks"), "shows": ("podcasts", "shows")}[table]
     years = [y["year"] for y in data["meta"]["years"]]
     y1, y2 = y1 or years[-2], y2 or years[-1]
-    print(f"{table}: share of {level} hours, {y1} -> {y2}")
-    for r in stats.delta(data[level][key], data[level]["totals"], y1, y2)[:n]:
+    # a year cut short by the export's end is compared over the same dates in both years
+    same_dates = max(y1, y2) == years[-1]
+    totals, field = ("totals_to_date", "hours_to_date") if same_dates else ("totals", "hours")
+    until = f", 1 Jan to {data['meta']['last_day_of_year']} (MM-DD) in both" if same_dates else ""
+    print(f"{table}: share of {level} hours, {y1} -> {y2}{until}")
+    for r in stats.delta(data[level][key], data[level][totals], y1, y2, field)[:n]:
         print(f"  {r['change']:+.1%}  {r['share_1']:6.1%} -> {r['share_2']:6.1%}  {r['name']}")
 
 

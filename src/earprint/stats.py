@@ -11,6 +11,9 @@ Conventions:
 - skips only from the first month with any skip (`skipped` is always false before).
 - devices: `tv` is folded into `other` (Bruno's call: devices beyond phone /
   computer / tablet stay private).
+- same-dates figures (`*_to_date`): every year cut at the export's last day of the year, so the
+  partial latest year can be compared like with like.
+- show lifetimes come from counted plays only: the months a show was listened to.
 - sessions are the one table across both levels (decision `docs/decisions/sessions.md`):
   a session is about time, not content, so each one is labelled music / podcast / mixed
   and every figure is split by that label.
@@ -267,45 +270,63 @@ def _years(df: pl.DataFrame) -> list[int]:
     return sorted(df["year"].unique().to_list())
 
 
+def up_to(df: pl.DataFrame, last_day: str) -> pl.DataFrame:
+    """Every year's plays from 1 January to `last_day` ("MM-DD", local time)."""
+    return df.filter(pl.col("end").dt.strftime("%m-%d") <= last_day)
+
+
+def _rhythm_by_year(df: pl.DataFrame) -> dict[str, list[list[float]]]:
+    return {k: v for k, v in _rhythm(df).items() if k != "all"}
+
+
 # --- levels --------------------------------------------------------------------------------
 
 
-def music(df: pl.DataFrame, months: list[str]) -> dict:
+def _music_totals(part: pl.DataFrame, year: int | None, first_of: dict, skips_from: str | None) -> dict:
+    """Totals of one set of music plays: a year's (`year`), or the whole export's (None)."""
+    cp = part.filter(pl.col("counted"))
+    ms = part["ms_played"].sum()
+    by_artist = part.group_by("artist").agg(ms=pl.col("ms_played").sum()).sort("ms", descending=True)
+    artist_plays = cp.group_by("artist").len()["len"].to_list()
+    new = [a for a in cp["artist"].unique().to_list() if first_of.get(a) == year] if year else []
+    new_ms = part.filter(pl.col("artist").is_in(new))["ms_played"].sum() if new else 0
+    return {
+        "plays": cp.height,
+        "hours": _h(ms),
+        "tracks": cp["track_uri"].n_unique(),
+        "artists": cp["artist"].n_unique(),
+        "albums": cp.select(pl.struct("artist", "album")).n_unique(),
+        "skip_rate": _skip_rate(part, skips_from),
+        "shuffle_share": _share(part["shuffle"].sum(), part.height),
+        "new_artists": len(new) if year else None,
+        "new_artist_hours_share": _share(new_ms, ms) if year else None,
+        "top10_artist_share": _share(by_artist["ms"].head(10).sum(), ms),
+        "effective_artists": effective_number(by_artist["ms"].to_list()),
+        "rarefied_artists": rarefied(artist_plays, RAREFY_N),
+        "devices": _devices(part),
+    }
+
+
+def music(df: pl.DataFrame, months: list[str], last_day: str) -> dict:
     m = df.filter(pl.col("kind") == "music")
     c = m.filter(pl.col("counted"))
     first_year = c.group_by("artist").agg(first=pl.col("year").min())
     first_of = dict(first_year.iter_rows())
     skips_from = skips_recorded_from(m)
 
-    totals = {}
-    for key, part in [("all", m)] + [(str(y), m.filter(pl.col("year") == y)) for y in _years(m)]:
-        cp = part.filter(pl.col("counted"))
-        ms = part["ms_played"].sum()
-        by_artist = part.group_by("artist").agg(ms=pl.col("ms_played").sum()).sort("ms", descending=True)
-        artist_plays = cp.group_by("artist").len()["len"].to_list()
-        new = (
-            [a for a in cp["artist"].unique().to_list() if first_of.get(a) == int(key)] if key != "all" else []
-        )
-        new_ms = part.filter(pl.col("artist").is_in(new))["ms_played"].sum() if new else 0
-        totals[key] = {
-            "plays": cp.height,
-            "hours": _h(ms),
-            "tracks": cp["track_uri"].n_unique(),
-            "artists": cp["artist"].n_unique(),
-            "albums": cp.select(pl.struct("artist", "album")).n_unique(),
-            "skip_rate": _skip_rate(part, skips_from),
-            "shuffle_share": _share(part["shuffle"].sum(), part.height),
-            "new_artists": len(new) if key != "all" else None,
-            "new_artist_hours_share": _share(new_ms, ms) if key != "all" else None,
-            "top10_artist_share": _share(by_artist["ms"].head(10).sum(), ms),
-            "effective_artists": effective_number(by_artist["ms"].to_list()),
-            "rarefied_artists": rarefied(artist_plays, RAREFY_N),
-            "devices": _devices(part),
-        }
+    totals = {"all": _music_totals(m, None, first_of, skips_from)}
+    for y in _years(m):
+        totals[str(y)] = _music_totals(m.filter(pl.col("year") == y), y, first_of, skips_from)
+
+    sd = up_to(m, last_day)
+    totals_to_date = {
+        str(y): _music_totals(sd.filter(pl.col("year") == y), y, first_of, skips_from) for y in _years(sd)
+    }
 
     plays_total = c.group_by("artist").len()
     keep_artists = set(plays_total.filter(pl.col("len") >= MIN_PLAYS)["artist"].to_list())
     art_year = _by_year(m.filter(pl.col("artist").is_in(keep_artists)), "artist")
+    art_sd = _by_year(sd.filter(pl.col("artist").is_in(keep_artists)), "artist")
     art_span = _span(c, "artist")
     art_skip = dict(
         _recorded(m, skips_from).group_by("artist").agg(s=pl.col("skipped").mean()).iter_rows()
@@ -315,6 +336,7 @@ def music(df: pl.DataFrame, months: list[str]) -> dict:
             "name": a,
             "hours": v["hours"],
             "plays": v["plays"],
+            "hours_to_date": art_sd.get(a, {}).get("hours", {}),
             "first": art_span[a][0],
             "last": art_span[a][1],
             "years_active": art_span[a][2],
@@ -331,6 +353,7 @@ def music(df: pl.DataFrame, months: list[str]) -> dict:
         for r in m.select("track_uri", "track", "artist").unique("track_uri").iter_rows(named=True)
     )
     tr_year = _by_year(m.filter(pl.col("track_uri").is_in(keep_tracks)), "track_uri")
+    tr_sd = _by_year(sd.filter(pl.col("track_uri").is_in(keep_tracks)), "track_uri")
     tr_span = _span(c, "track_uri")
     tracks = [
         {
@@ -338,6 +361,7 @@ def music(df: pl.DataFrame, months: list[str]) -> dict:
             "artist": names[u][1],
             "hours": v["hours"],
             "plays": v["plays"],
+            "hours_to_date": tr_sd.get(u, {}).get("hours", {}),
             "first": tr_span[u][0],
             "last": tr_span[u][1],
         }
@@ -354,39 +378,63 @@ def music(df: pl.DataFrame, months: list[str]) -> dict:
 
     return {
         "totals": totals,
+        "totals_to_date": totals_to_date,
         "artists": artists,
         "tracks": tracks,
         "obsessions": bursts[:TOP_BURSTS],
         "skips": skips(m),
         "monthly": _monthly(m, months),
         "rhythm": _rhythm(m),
+        "rhythm_to_date": _rhythm_by_year(sd),
     }
 
 
-def podcasts(df: pl.DataFrame, months: list[str]) -> dict:
+def _podcast_totals(part: pl.DataFrame) -> dict:
+    cp = part.filter(pl.col("counted"))
+    ms = part["ms_played"].sum()
+    by_show = part.group_by("show").agg(ms=pl.col("ms_played").sum()).sort("ms", descending=True)
+    return {
+        "plays": cp.height,
+        "hours": _h(ms),
+        "shows": part["show"].n_unique(),
+        "episodes": part["episode_uri"].n_unique(),
+        "video_hours_share": _share(part.filter(pl.col("medium") == "video")["ms_played"].sum(), ms),
+        "top_show_share": _share(by_show["ms"].head(1).sum(), ms),
+        "effective_shows": effective_number(by_show["ms"].to_list()),
+        "devices": _devices(part),
+    }
+
+
+def _show_months(df: pl.DataFrame) -> dict[str, dict[str, float]]:
+    """{show: {month: hours}}, for the months with a counted play of that show."""
+    g = (
+        df.group_by("show", m=pl.col("end").dt.strftime("%Y-%m"))
+        .agg(ms=pl.col("ms_played").sum(), plays=pl.col("counted").sum())
+        .filter(pl.col("plays") > 0)
+        .sort("show", "m")
+    )
+    out: dict[str, dict[str, float]] = {}
+    for r in g.iter_rows(named=True):
+        out.setdefault(r["show"], {})[r["m"]] = _h(r["ms"])
+    return out
+
+
+def podcasts(df: pl.DataFrame, months: list[str], last_day: str) -> dict:
     p = df.filter(pl.col("kind") == "podcast")
-    totals = {}
-    for key, part in [("all", p)] + [(str(y), p.filter(pl.col("year") == y)) for y in _years(p)]:
-        cp = part.filter(pl.col("counted"))
-        ms = part["ms_played"].sum()
-        eps = part["episode_uri"].unique().to_list()
-        by_show = part.group_by("show").agg(ms=pl.col("ms_played").sum()).sort("ms", descending=True)
-        totals[key] = {
-            "plays": cp.height,
-            "hours": _h(ms),
-            "shows": part["show"].n_unique(),
-            "episodes": len(eps),
-            "video_hours_share": _share(part.filter(pl.col("medium") == "video")["ms_played"].sum(), ms),
-            "top_show_share": _share(by_show["ms"].head(1).sum(), ms),
-            "effective_shows": effective_number(by_show["ms"].to_list()),
-            "devices": _devices(part),
-        }
+    sd = up_to(p, last_day)
+    totals = {"all": _podcast_totals(p)}
+    for y in _years(p):
+        totals[str(y)] = _podcast_totals(p.filter(pl.col("year") == y))
+    totals_to_date = {str(y): _podcast_totals(sd.filter(pl.col("year") == y)) for y in _years(sd)}
 
     show_ms = p.group_by("show").agg(ms=pl.col("ms_played").sum())
     keep = set(show_ms.filter(pl.col("ms") >= MIN_SHOW_HOURS * H)["show"].to_list())
+    keep &= set(p.filter(pl.col("counted"))["show"].to_list())
     kept = p.filter(pl.col("show").is_in(keep))
     sh_year = _by_year(kept, "show")
-    sh_span = _span(kept, "show")
+    sh_sd = _by_year(sd.filter(pl.col("show").is_in(keep)), "show")
+    sh_span = _span(kept.filter(pl.col("counted")), "show")
+    sh_months = _show_months(kept)
     eps_year = kept.group_by("show", "year").agg(n=pl.col("episode_uri").n_unique())
     episodes: dict[str, dict] = {}
     for r in eps_year.iter_rows(named=True):
@@ -395,15 +443,24 @@ def podcasts(df: pl.DataFrame, months: list[str]) -> dict:
         {
             "name": s,
             "hours": v["hours"],
+            "hours_to_date": sh_sd.get(s, {}).get("hours", {}),
             "episodes": dict(sorted(episodes[s].items())),
             "first": sh_span[s][0],
             "last": sh_span[s][1],
+            "months": sh_months[s],
         }
         for s, v in sh_year.items()
     ]
     shows.sort(key=lambda e: -sum(e["hours"].values()))
 
-    return {"totals": totals, "shows": shows, "monthly": _monthly(p, months), "rhythm": _rhythm(p)}
+    return {
+        "totals": totals,
+        "totals_to_date": totals_to_date,
+        "shows": shows,
+        "monthly": _monthly(p, months),
+        "rhythm": _rhythm(p),
+        "rhythm_to_date": _rhythm_by_year(sd),
+    }
 
 
 # --- sessions (across levels) --------------------------------------------------------------
@@ -528,7 +585,13 @@ def meta(df: pl.DataFrame) -> dict:
 
 def build(df: pl.DataFrame) -> dict[str, dict]:
     mo = _months(df["end"].min().strftime("%Y-%m"), df["end"].max().strftime("%Y-%m"))
-    return {"meta": meta(df), "music": music(df, mo), "podcasts": podcasts(df, mo), "sessions": sessions(df)}
+    last_day = df["end"].max().strftime("%m-%d")
+    return {
+        "meta": meta(df),
+        "music": music(df, mo, last_day),
+        "podcasts": podcasts(df, mo, last_day),
+        "sessions": sessions(df),
+    }
 
 
 def write(df: pl.DataFrame, out: Path | None = None) -> list[Path]:
@@ -546,8 +609,12 @@ def write(df: pl.DataFrame, out: Path | None = None) -> list[Path]:
 
 
 def delta(entities: list[dict], totals: dict, y1: int, y2: int, field: str = "hours") -> list[dict]:
-    """Change in each entity's share of the year's listening, y1 -> y2, largest moves first."""
-    t1, t2 = totals[str(y1)][field], totals[str(y2)][field]
+    """Change in each entity's share of the year's listening, y1 -> y2, largest moves first.
+
+    For a same-dates comparison pass the level's `totals_to_date` and `field="hours_to_date"`.
+    """
+    total = field.removesuffix("_to_date")
+    t1, t2 = totals[str(y1)][total], totals[str(y2)][total]
     rows = []
     for e in entities:
         s1 = e[field].get(str(y1), 0) / t1 if t1 else 0

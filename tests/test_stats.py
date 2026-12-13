@@ -146,6 +146,44 @@ def test_delta_on_shares(out):
         assert r["change"] == pytest.approx(r["share_2"] - r["share_1"], abs=1e-4)
 
 
+def test_up_to_keeps_the_same_dates_of_every_year():
+    df = pl.DataFrame({"end": [datetime(2024, 9, 17, 23), datetime(2024, 9, 18), datetime(2025, 1, 1)]})
+    assert stats.up_to(df, "09-17")["end"].to_list() == [datetime(2024, 9, 17, 23), datetime(2025, 1, 1)]
+
+
+def test_same_dates_figures(out):
+    last = str(out["meta"]["years"][-1]["year"])
+    for level, key in (("music", "artists"), ("podcasts", "shows")):
+        d = out[level]
+        # the latest year ends on the cut-off day: cutting it changes nothing
+        assert d["totals_to_date"][last] == d["totals"][last]
+        assert d["rhythm_to_date"][last] == d["rhythm"][last]
+        for y, t in d["totals_to_date"].items():
+            assert t["hours"] <= d["totals"][y]["hours"]
+        for e in d[key]:
+            assert e["hours_to_date"].get(last) == e["hours"].get(last)
+            assert all(h <= e["hours"][y] for y, h in e["hours_to_date"].items())
+    rows = stats.delta(out["music"]["artists"], out["music"]["totals_to_date"], 2024, 2025, "hours_to_date")
+    assert rows and all(0 <= r["share_1"] <= 1 and 0 <= r["share_2"] <= 1 for r in rows)
+
+
+def test_show_lifetimes():
+    def play(month, show, minutes):
+        return {"end": datetime(2025, month, 1), "year": 2025, "show": show, "episode_uri": f"{show}{month}",
+                "ms_played": int(minutes * 60_000), "counted": minutes >= 0.5, "kind": "podcast",
+                "medium": "audio", "device": "phone", "start": datetime(2025, month, 1)}
+
+    df = pl.DataFrame(
+        # "a": a 10 s tap in January doesn't start its lifetime, nor fill a month
+        [play(1, "a", 1 / 6), play(3, "a", 40), play(3, "a", 20), play(7, "a", 30)]
+        + [play(5, "b", 30)]  # under MIN_SHOW_HOURS: not published
+    )
+    shows = stats.podcasts(df, stats._months("2025-01", "2025-07"), "07-01")["shows"]
+    assert [s["name"] for s in shows] == ["a"]
+    assert (shows[0]["first"], shows[0]["last"]) == ("2025-03", "2025-07")
+    assert shows[0]["months"] == {"2025-03": 1.0, "2025-07": 0.5}
+
+
 def test_write(tmp_path):
     written = stats.write(load.load(paths.REPO_ROOT / "sample-data"), tmp_path)
     assert sorted(p.name for p in written) == ["meta.json", "music.json", "podcasts.json", "sessions.json"]
