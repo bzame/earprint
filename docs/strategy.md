@@ -12,11 +12,11 @@ Status: **draft, review: true** (2026-11-20). Bruno's calls are marked *(B)*; th
 
 ## Progress
 
-| Step | Status (2026-12-12) |
+| Step | Status (2026-12-13) |
 |---|---|
 | 0–1 | done: package, loader, synthetic sample, tests |
 | 2 | done, page published 2026-11-21: A (all six points) plus D1 (new artists, "obsessions"), D2 (rarefied artists, effective number, top-10 share), D4 (skip rate) and part of D5 (podcast shows, video share), at two levels (music, podcasts; no "overall", Bruno's call). Changepoints on monthly hours (two-level binary segmentation). Not done: same-window comparison for the partial year (the page compares shares instead and doesn't compare volumes when a year is partial) |
-| 3 | in progress. D3 sessions done (`sessions.json`, one table labelled music / podcast / mixed, `docs/decisions/sessions.md`; `queued` starts for a song then a queued podcast); site section published 2026-12-06. D4 done 2026-12-12 (most-skipped songs, skips vs shuffle; site section approved, not published yet). Still to do: D5 rest (show lifetimes, music vs podcast share over time) |
+| 3 | in progress. D3 sessions done (`sessions.json`, one table labelled music / podcast / mixed, `docs/decisions/sessions.md`; `queued` starts for a song then a queued podcast); site section published 2026-12-06. D4 done 2026-12-12 (most-skipped songs, skips vs shuffle; published 2026-12-13). Still to do: D5 rest (show lifetimes, music vs podcast share over time) |
 
 Findings so far (Bruno's guesses, tested):
 
@@ -75,6 +75,8 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 | 5 | **Podcasts**: show lifetimes, completion rate, podcast vs music share over time (descriptive only, no sentiment) | A | low |
 | 6 | **Genres and tags** from open sources (MusicBrainz, ListenBrainz, Last.fm): genre mix over time, an input for C and for part 2 | API lookups | medium |
 | 7 | **Part 2, the counsellor**: "from your listening, try …", from open data only (`CLAUDE.md`, Spotify API limits) | 6 | high |
+
+D5, show lifetimes *(B)*, 2026-12-13: where feasible, tell apart a show I stopped following from a show with no new episodes. The export has only what I played, so this needs each show's release dates from outside (to check: podcast RSS feeds and their terms).
 
 ## Backlog (not planned yet)
 
