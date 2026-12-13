@@ -83,6 +83,13 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 3. ~~**Page structure** *(B)*, 2026-12-13: the site page is becoming very long. Reorganise it into subpages or grouped sections.~~ Done 2026-12-13: four tabs (decision `bzame-site/docs/decisions/spotify-page.md`).
 4. **Genre level for music** *(B)*, 2026-12-13: music is split by artist and track only; add a genre level. Builds on D6 (genres and tags from open sources, step 5), which this would make a planned item.
 5. **Themes for podcasts** *(B)*, 2026-12-13: podcasts are flat; if feasible, group shows by theme (news, geopolitics, history, …). The export has no category field. To check: the categories in the shows' RSS feeds, or a hand-made list (53 published shows).
+6. **A more structured store for the private databases** *(B)*, 2026-12-13: the lyrics/sentiment database (B.4), and later genres (D6), are per-song files in `../earprint-data`. Should they move to something more structured? Options, Claude's first view:
+   1. *Files in `../earprint-data`* (YAML now, as in B.4): hand-editable, diffable, synced with the existing tool, no third party. Weak at queries, and if both PCs edit the same file, the sync flags a conflict and Bruno merges it by hand.
+   2. *A single SQLite or DuckDB file* in the same folder: real queries and joins (songs × genres × sentiment), still local. SQLite is in Python's standard library, so Smart App Control isn't an issue. It's binary, though, so a conflict between two PCs can't be merged line by line, and it can't be corrected by hand in an editor.
+   3. *A free-tier hosted database* (hosted Postgres or SQLite services; current free tiers and terms to check): one copy that every device reaches, with no sync conflicts. On the other side: credentials to keep out of the public repo, a third party holding the full list of songs Bruno listened to, free tiers that change or expire, and builds that depend on the network.
+   4. *A private artifact page with a database* (already used for review and picking in other repos): gives a review interface for wrong lyrics matches, but it isn't meant to be the main store for a pipeline.
+
+   Claude's view: stay with 1 for step 4. Move to 2 when queries across several per-song databases begin (D6 + B, clustering C). Consider 3 only if editing from two PCs at once becomes a real need. Use 4 alongside, as the review interface for matches.
 
 ## Development plan
 
