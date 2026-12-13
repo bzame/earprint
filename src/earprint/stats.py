@@ -8,7 +8,7 @@ Conventions:
 - dates are published at month resolution (YYYY-MM), times as hour of day only.
 - no podcast "finished" share: in 2023 most podcast plays end with `endplay` instead of
   `trackdone` (app behaviour), and episode lengths are not in the export.
-- skip rates only from the first year with any skip (`skipped` is always false before).
+- skips only from the first month with any skip (`skipped` is always false before).
 - devices: `tv` is folded into `other` (Bruno's call: devices beyond phone /
   computer / tablet stay private).
 - sessions are the one table across both levels (decision `docs/decisions/sessions.md`):
@@ -29,6 +29,7 @@ from earprint import paths
 PAID_FROM = 2021  # Bruno: paid plan "likely in 2021"; earlier years are the free plan era
 MIN_PLAYS = 10  # artists / tracks published in the per-entity tables
 MIN_SHOW_HOURS = 1.0  # podcast shows published in the per-entity table
+MIN_SKIPS = 3  # tracks published in the most-skipped table
 RAREFY_N = 150  # plays per year for the volume-independent artist count
 BURST_DAYS = 7  # window for "obsessions"
 TOP_BURSTS = 20
@@ -203,16 +204,63 @@ def _devices(df: pl.DataFrame) -> dict[str, float]:
     return {r["device"]: _share(r["ms"], total) for r in g.sort("ms", descending=True).iter_rows(named=True)}
 
 
-def skips_recorded_from(df: pl.DataFrame) -> int | None:
-    """First year with any skipped play: before it the export leaves `skipped` false, not unknown."""
-    y = df.filter(pl.col("skipped"))["year"]
-    return y.min() if y.len() else None
+def skips_recorded_from(df: pl.DataFrame) -> str | None:
+    """First month with any skipped play: before it the export leaves `skipped` false, not unknown."""
+    skipped = df.filter(pl.col("skipped"))["end"]
+    return skipped.min().strftime("%Y-%m") if skipped.len() else None
 
 
-def _skip_rate(part: pl.DataFrame, skips_from: int | None) -> float | None:
-    """Share of skipped plays, over the years where skips are recorded only (None if none)."""
-    rec = part.filter(pl.col("year") >= (skips_from or 9999))
+def _recorded(df: pl.DataFrame, skips_from: str | None) -> pl.DataFrame:
+    """The plays of the months in which skips are recorded (none if they never are)."""
+    if not skips_from:
+        return df.clear()
+    return df.filter(pl.col("end").dt.strftime("%Y-%m") >= skips_from)
+
+
+def _skip_rate(part: pl.DataFrame, skips_from: str | None) -> float | None:
+    """Share of skipped plays, over the months where skips are recorded only (None if none)."""
+    rec = _recorded(part, skips_from)
     return _share(rec["skipped"].sum(), rec.height) if rec.height else None
+
+
+def skips(df: pl.DataFrame) -> dict:
+    """Skips of music plays: shuffle on against off, and the most-skipped tracks.
+
+    `starts` are all plays, of any length (most skips come before 30 s), in the months where
+    skips are recorded.
+    """
+    skips_from = skips_recorded_from(df)
+    rec = _recorded(df, skips_from)
+
+    def count(part: pl.DataFrame) -> dict:
+        return {"starts": part.height, "skips": int(part["skipped"].sum())}
+
+    shuffle = {}
+    for key, part in [("all", rec)] + [(str(y), rec.filter(pl.col("year") == y)) for y in _years(rec)]:
+        shuffle[key] = {
+            "on": count(part.filter(pl.col("shuffle"))),
+            "off": count(part.filter(~pl.col("shuffle"))),
+        }
+
+    g = (
+        rec.group_by("track_uri", "year")
+        .agg(
+            name=pl.col("track").first(),
+            artist=pl.col("artist").first(),
+            starts=pl.len(),
+            skips=pl.col("skipped").sum(),
+        )
+        .sort("track_uri", "year")
+    )
+    tracks: dict[str, dict] = {}
+    for r in g.iter_rows(named=True):
+        e = tracks.setdefault(r["track_uri"], {"name": r["name"], "artist": r["artist"], "starts": {}, "skips": {}})
+        e["starts"][str(r["year"])] = r["starts"]
+        e["skips"][str(r["year"])] = r["skips"]
+    kept = [e for e in tracks.values() if sum(e["skips"].values()) >= MIN_SKIPS]
+    kept.sort(key=lambda e: (-sum(e["skips"].values()), sum(e["starts"].values()), e["name"]))
+
+    return {"from": skips_from, "shuffle": shuffle, "tracks": kept}
 
 
 def _years(df: pl.DataFrame) -> list[int]:
@@ -260,7 +308,7 @@ def music(df: pl.DataFrame, months: list[str]) -> dict:
     art_year = _by_year(m.filter(pl.col("artist").is_in(keep_artists)), "artist")
     art_span = _span(c, "artist")
     art_skip = dict(
-        m.filter(pl.col("year") >= (skips_from or 9999)).group_by("artist").agg(s=pl.col("skipped").mean()).iter_rows()
+        _recorded(m, skips_from).group_by("artist").agg(s=pl.col("skipped").mean()).iter_rows()
     )
     artists = [
         {
@@ -309,6 +357,7 @@ def music(df: pl.DataFrame, months: list[str]) -> dict:
         "artists": artists,
         "tracks": tracks,
         "obsessions": bursts[:TOP_BURSTS],
+        "skips": skips(m),
         "monthly": _monthly(m, months),
         "rhythm": _rhythm(m),
     }
@@ -464,11 +513,12 @@ def meta(df: pl.DataFrame) -> dict:
         "last_day_of_year": last.strftime("%m-%d"),
         "years": years,
         "paid_from": PAID_FROM,
-        "skips_recorded_from": skips_recorded_from(df),
+        "skips_recorded_from": skips_recorded_from(df.filter(pl.col("kind") == "music")),
         "thresholds": {
             "counted_play_seconds": 30,
             "min_plays_published": MIN_PLAYS,
             "min_show_hours_published": MIN_SHOW_HOURS,
+            "min_skips_published": MIN_SKIPS,
             "rarefy_plays": RAREFY_N,
             "obsession_window_days": BURST_DAYS,
             "session_gap_minutes": SESSION_GAP_MINUTES,

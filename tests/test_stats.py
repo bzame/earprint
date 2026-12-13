@@ -150,3 +150,39 @@ def test_write(tmp_path):
     written = stats.write(load.load(paths.REPO_ROOT / "sample-data"), tmp_path)
     assert sorted(p.name for p in written) == ["meta.json", "music.json", "podcasts.json", "sessions.json"]
     assert json.loads((tmp_path / "meta.json").read_text(encoding="utf-8"))["paid_from"] == stats.PAID_FROM
+
+
+def _skip_frame(rows):
+    """rows: (month, uri, skipped, shuffle)."""
+    return pl.DataFrame(
+        {
+            "end": [datetime(int(m[:4]), int(m[5:]), 1) for m, *_ in rows],
+            "year": [int(m[:4]) for m, *_ in rows],
+            "track_uri": [u for _, u, _, _ in rows],
+            "track": [u.upper() for _, u, _, _ in rows],
+            "artist": ["x"] * len(rows),
+            "skipped": [s for _, _, s, _ in rows],
+            "shuffle": [sh for _, _, _, sh in rows],
+        }
+    )
+
+
+def test_skips_count_from_the_first_recorded_month():
+    df = _skip_frame(
+        [("2022-01", "a", False, True)] * 5  # before skips are recorded: ignored
+        + [("2022-10", "a", True, True), ("2022-10", "a", False, False)]
+        + [("2023-02", "a", True, False), ("2023-02", "a", True, True), ("2023-02", "b", True, True)]
+    )
+    got = stats.skips(df)
+    assert got["from"] == "2022-10"
+    assert got["shuffle"]["2022"] == {"on": {"starts": 1, "skips": 1}, "off": {"starts": 1, "skips": 0}}
+    assert got["shuffle"]["all"] == {"on": {"starts": 3, "skips": 3}, "off": {"starts": 2, "skips": 1}}
+    # "b" has one skip, under the publication threshold
+    assert got["tracks"] == [
+        {"name": "A", "artist": "x", "starts": {"2022": 2, "2023": 2}, "skips": {"2022": 1, "2023": 2}}
+    ]
+
+
+def test_skips_never_recorded():
+    got = stats.skips(_skip_frame([("2020-01", "a", False, True)]))
+    assert got == {"from": None, "shuffle": {"all": {"on": {"starts": 0, "skips": 0}, "off": {"starts": 0, "skips": 0}}}, "tracks": []}

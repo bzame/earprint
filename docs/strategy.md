@@ -12,11 +12,11 @@ Status: **draft, review: true** (2026-11-20). Bruno's calls are marked *(B)*; th
 
 ## Progress
 
-| Step | Status (2026-12-06) |
+| Step | Status (2026-12-12) |
 |---|---|
 | 0–1 | done: package, loader, synthetic sample, tests |
 | 2 | done, page published 2026-11-21: A (all six points) plus D1 (new artists, "obsessions"), D2 (rarefied artists, effective number, top-10 share), D4 (skip rate) and part of D5 (podcast shows, video share), at two levels (music, podcasts; no "overall", Bruno's call). Changepoints on monthly hours (two-level binary segmentation). Not done: same-window comparison for the partial year (the page compares shares instead and doesn't compare volumes when a year is partial) |
-| 3 | in progress. D3 sessions done (`sessions.json`, one table labelled music / podcast / mixed, `docs/decisions/sessions.md`; `queued` starts for a song then a queued podcast); site section published 2026-12-06. Still to do: D4 rest (most-skipped songs, skips vs shuffle), D5 rest (show lifetimes, music vs podcast share over time) |
+| 3 | in progress. D3 sessions done (`sessions.json`, one table labelled music / podcast / mixed, `docs/decisions/sessions.md`; `queued` starts for a song then a queued podcast); site section published 2026-12-06. D4 done 2026-12-12 (most-skipped songs, skips vs shuffle; site section approved, not published yet). Still to do: D5 rest (show lifetimes, music vs podcast share over time) |
 
 Findings so far (Bruno's guesses, tested):
 
@@ -24,7 +24,7 @@ Findings so far (Bruno's guesses, tested):
 2. *A podcast changepoint*: **supported, in two steps**: onset March 2021 (~10–12 h/month), main step September 2023 (11.8 → 27.3 h/month).
 3. Unplanned: the music series dates the paid plan. Monthly music hours step up in **May 2021** (3.7 → 14.9 h/month), consistent with Bruno's "likely 2021"; a bigger step in January 2023 (to ~28 h/month).
 
-Data caveats met in step 2: `skipped` is never true before 2022 (not recorded, not "no skips"); in 2023 most podcast plays end with `endplay`, so a "finished episodes" share is unreliable and isn't published.
+Data caveats: `skipped` is never true before October 2022 (not recorded, not "no skips"; found in step 3, the 2022 skip rate was too low until then); in 2023 most podcast plays end with `endplay`, so a "finished episodes" share is unreliable and isn't published.
 
 ## Analyses
 
@@ -48,6 +48,8 @@ Implementation note: the site gets per-year aggregates for every entity above a 
 3. Score sentiment per song (polarity −1…1 plus a label; later emotions, if the model gives them).
 4. Record the results in a per-song "database" *(B)*. Proposal: one YAML file (`ruamel.yaml`), one entry per track: `track_uri`, artist, title, `lyrics_status` (found / instrumental / not_found), `language`, `sentiment`, `label`, `source`, `model`, `scored_on`, `review`. YAML lets me correct wrong matches by hand. The file lists every song I've listened to, so it lives in `../earprint-data`, and the site gets aggregates only.
 5. New statistics: sentiment weighted by listening time per year / month / hour / season, saddest and happiest artists, sentiment vs skip rate, sentiment of my most-replayed songs, language mix over the years.
+
+Direction *(B)*, 2026-12-12: use a source whose terms allow temporary download for analysis: fetch the text, turn it into a sentiment vector, keep the vector, drop the text.
 
 To decide before step 4 (decision notes with options):
 1. **Lyrics source** and its terms of use. Candidates to verify: LRCLIB (open lyrics database with a public API), Musixmatch API (partial lyrics on the free plan), Genius (its API gives song pages, not lyrics; scraping them is against its terms). The rule is to read the current terms first.
@@ -73,6 +75,10 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
 | 5 | **Podcasts**: show lifetimes, completion rate, podcast vs music share over time (descriptive only, no sentiment) | A | low |
 | 6 | **Genres and tags** from open sources (MusicBrainz, ListenBrainz, Last.fm): genre mix over time, an input for C and for part 2 | API lookups | medium |
 | 7 | **Part 2, the counsellor**: "from your listening, try …", from open data only (`CLAUDE.md`, Spotify API limits) | 6 | high |
+
+## Backlog (not planned yet)
+
+1. **Music (audio) analysis** *(B)*, 2026-12-12: a possible side branch, to discuss. Find similarities between songs from the music itself, not the lyrics, e.g. with pathlet or other time-series clustering techniques (also a way for Bruno to learn them). First open point: where the audio or audio features come from.
 
 ## Development plan
 

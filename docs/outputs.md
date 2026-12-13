@@ -21,7 +21,7 @@ Changing a field means updating the page that reads it (`../bzame-site/content/p
 | `last_day_of_year` | `MM-DD` of the last play: the latest year covers 1 Jan → this day (for same-window comparisons) |
 | `years[]` | `{year, era, partial, months_active}`; `era` is `free` before `paid_from`, else `paid`; `partial` marks the first and last year of the export |
 | `paid_from` | first year on the paid plan (Bruno: "likely 2021"; the music changepoint in May 2021 agrees) |
-| `skips_recorded_from` | first year in which the export records skips; earlier skip rates are `null` |
+| `skips_recorded_from` | first month (`YYYY-MM`) in which the export records skips of music; earlier plays are left out of every skip figure, and earlier years' skip rates are `null` |
 | `thresholds` | counted-play seconds, publication thresholds, rarefaction size, obsession window |
 
 ## `music.json`
@@ -31,7 +31,7 @@ Changing a field means updating the page that reads it (`../bzame-site/content/p
 | Field | Meaning |
 |---|---|
 | `plays`, `hours`, `tracks`, `artists`, `albums` | volume; distinct counts over counted plays |
-| `skip_rate`, `shuffle_share` | share of plays skipped / on shuffle |
+| `skip_rate`, `shuffle_share` | share of plays skipped (from `skips_recorded_from` only) / on shuffle |
 | `new_artists`, `new_artist_hours_share` | artists first heard (first counted play) that year, and the share of the year's hours they got; `null` in `all` |
 | `top10_artist_share` | share of hours on the year's 10 most-listened artists (concentration) |
 | `effective_artists` | exp(Shannon entropy) of hours by artist: how many equally-listened artists would give the same diversity |
@@ -45,6 +45,14 @@ Tables, every entity with at least `thresholds.min_plays_published` counted play
 | `artists[]` | `name`, `hours{year}`, `plays{year}`, `first`, `last` (months), `years_active`, `skip_rate` |
 | `tracks[]` | `name`, `artist`, `hours{year}`, `plays{year}`, `first`, `last` |
 | `obsessions[]` | top tracks by most counted plays inside any `obsession_window_days` window (≥ 5): `name`, `artist`, `plays`, `month` |
+
+Skips (`skips`), over the months from `skips_recorded_from` only. `starts` are all plays of any length (most skips come before 30 s), so they are not the `plays` above:
+
+| Field | Meaning |
+|---|---|
+| `from` | same month as `meta.skips_recorded_from`; `null` if skips are never recorded |
+| `shuffle[key]` | `{on: {starts, skips}, off: {starts, skips}}`, `key` `"all"` or a year with recorded data |
+| `tracks[]` | tracks with at least `thresholds.min_skips_published` skips: `name`, `artist`, `starts{year}`, `skips{year}` |
 
 Series:
 
