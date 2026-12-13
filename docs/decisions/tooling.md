@@ -14,6 +14,16 @@ Context (2026-11-20): first code of the project. Hosts are Windows 11 with **Sma
 
 Blocking seems to depend on how new a build is (numpy 2.5.2 passes, 2.5.5 does not), so results may change as wheels age. Re-test before relying on a package.
 
+Re-test on BRUNO (Python 3.14.10, uv), 2026-12-13, for the sentiment model (`sentiment-model.md`), in a throwaway venv:
+
+| ID | Package | Result |
+|---|---|---|
+| 1 | torch 2.15.0+cpu (from `https://download.pytorch.org/whl/cpu`) | works |
+| 2 | transformers 5.27.1, tokenizers 0.23.3, safetensors 0.8.0, sentencepiece 0.2.3 | work; a model downloads and runs |
+| 3 | numpy 2.5.5, including `numpy.random` and `numpy.fft` | works on this host (blocked on BRUNO-APP, 3.15) |
+
+BRUNO-APP (3.15) is not tested for these. Hugging Face warns that symlinks need Windows Developer Mode; the cache works without them (it copies files instead).
+
 ## A. Python and environment
 
 ### A1. Python 3.15 (installed) + `venv` + `pip`, `pyproject.toml`
