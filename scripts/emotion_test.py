@@ -110,6 +110,13 @@ def main() -> None:
     songs = [tuple(x.strip() for x in line.split("|", 1))
              for line in (folder / "songs.txt").read_text(encoding="utf-8").splitlines()
              if line.strip() and not line.startswith("#") and "|" in line]
+    out = folder / "results.md"
+    verdicts = {}  # keep Bruno's verdicts across reruns, by artist and title
+    if out.exists():
+        for line in out.read_text(encoding="utf-8").splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 7 and cells[0].isdigit():
+                verdicts[(cells[1], cells[2])] = cells[6]
     scorers = {k: Scorer(*v) for k, v in MODELS.items()}
     mapping = json.loads(open(hf_hub_download(MODELS["horizon"][0], "ekman_mapping.json"), encoding="utf-8").read())
 
@@ -117,11 +124,12 @@ def main() -> None:
     for i, (artist, title) in enumerate(songs, 1):
         status, lyrics = lrclib(artist, title)
         print(f"{i}/{len(songs)} {status}")
+        v = verdicts.get((artist, title), "")
         if lyrics:
             h, t = scorers["horizon"].score(lyrics), scorers["tabularisai"].score(lyrics)
-            rows.append(f"| {i} | {artist} | {title} | {top(h)} | {top(ekman(h, mapping), 2)} | {top(t)} | |")
+            rows.append(f"| {i} | {artist} | {title} | {top(h)} | {top(ekman(h, mapping), 2)} | {top(t)} | {v} |")
         else:
-            rows.append(f"| {i} | {artist} | {title} | ({status}) | | | |")
+            rows.append(f"| {i} | {artist} | {title} | ({status}) | | | {v} |")
         del lyrics
         time.sleep(0.5)
 
@@ -130,8 +138,8 @@ def main() -> None:
             "Last column: which model reads the song better (H, T, both, neither), and why if you like.", "",
             "| ID | Artist | Title | Horizon (28 emotions) | Horizon, Ekman groups | tabularisai (11 emotions) | Your verdict |",
             "|---|---|---|---|---|---|---|"]
-    (folder / "results.md").write_text("\n".join(head + rows) + "\n", encoding="utf-8")
-    print("written", folder / "results.md")
+    out.write_text("\n".join(head + rows) + "\n", encoding="utf-8")
+    print("written", out)
 
 
 if __name__ == "__main__":
