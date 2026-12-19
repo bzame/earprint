@@ -90,6 +90,9 @@ Tool: `scipy.cluster` (k-means, hierarchical), which works under Smart App Contr
    4. *A private artifact page with a database* (already used for review and picking in other repos): gives a review interface for wrong lyrics matches, but it isn't meant to be the main store for a pipeline.
 
    Claude's view: stay with 1 for step 4. Move to 2 when queries across several per-song databases begin (D6 + B, clustering C). Consider 3 only if editing from two PCs at once becomes a real need. Use 4 alongside, as the review interface for matches.
+7. **Side stats in the chart tooltips** *(B)*, 2026-12-19: replace the plain tooltips with a richer balloon. In "Music against podcasts: share of each month's hours": the month, music and podcast hours as big numbers, a small chart of that month's music genres and one of its podcast themes (pie, radar or another form, to choose). The same approach for "Hours of music per month" and "Hours of podcast per month". Needs items 4 and 5 (genres, themes) for the small charts; the big numbers can come first. Claude's note: a radar needs a fixed set of at least three axes, so it fits only if genres are grouped into a few top-level families.
+8. **Band DNA, music only** *(B)*, 2026-12-19, later: profiles of the artists I listen to, e.g. number of members per group, home cities as a heatmap or bubble map, and similar. Source to check: MusicBrainz (artist type, members, area and begin area), same open-data line as D6.
+9. **Sentiment in the side stats and band DNA** *(B)*, 2026-12-19: use step 4's results to enrich items 7 and 8, e.g. each artist's most recurring sentiments (Queen's, the Rolling Stones'). Claude's note: the chosen model gives only negative / neutral / positive, so "most recurring sentiments" per artist would be thin; emotions (joy, anger, sadness, …) need a further model, an alternative already kept in `decisions/sentiment-model.md`. The song database keeps room for them.
 
 ## Development plan
 
