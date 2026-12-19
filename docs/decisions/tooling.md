@@ -22,6 +22,8 @@ Re-test on BRUNO (Python 3.14.10, uv), 2026-12-13, for the sentiment model (`sen
 | 2 | transformers 5.27.1, tokenizers 0.23.3, safetensors 0.8.0, sentencepiece 0.2.3 | work; a model downloads and runs |
 | 3 | numpy 2.5.5, including `numpy.random` and `numpy.fft` | works on this host (blocked on BRUNO-APP, 3.15) |
 
+2026-12-19, BRUNO, project venv, for the emotion models (`sentiment-model.md`, reopened): the same torch / transformers versions, plus huggingface-hub 2.8.0, hf-xet 1.8.2, pydantic-core 2.50.5 and regex 2026.12.19, all work; `Horizon-Labs/multilingual-emotions-base` (ModernBERT architecture) and `tabularisai/multilingual-emotion-classification` (XLM-R) download and run.
+
 BRUNO-APP (3.15) is not tested for these. Hugging Face warns that symlinks need Windows Developer Mode; the cache works without them (it copies files instead).
 
 ## A. Python and environment
