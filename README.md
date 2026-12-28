@@ -22,7 +22,7 @@ Request the **Extended streaming history** from Spotify (Account → Privacy set
 
 ## Setup
 
-Python ≥ 3.14 (Windows, PowerShell):
+Python ≥ 3.13 (Windows, PowerShell):
 
 ```powershell
 python -m venv .venv

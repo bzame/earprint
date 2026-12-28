@@ -86,4 +86,6 @@ BRUNO-APP (3.15) is not tested for these. Hugging Face warns that symlinks need 
 - Scripts + pytest; no notebooks until a step needs them (then C2, with `nbstripout` installed as a git filter first).
 - Compiled extras are added only when a step needs them, re-tested under Smart App Control, and pinned to a passing version (e.g. `numpy==2.5.2` for scipy). Clustering (later): `scipy.cluster` works; scikit-learn would need A2 or a newer passing wheel.
 
+**2026-12-28: minimum lowered to Python 3.13** (Bruno), to match the minimum set for all his PCs. The code uses nothing newer: it parses with the 3.13 grammar, no type hint refers to a later definition, and the pinned polars has a wheel for 3.13. The tests have run on 3.14 only, so run them once on a 3.13 PC, where Smart App Control may also judge the compiled packages differently.
+
 Alternatives kept: A2 is the fallback if a needed package stays blocked on 3.15; B2 (pandas) if it starts passing and a step needs its ecosystem.

@@ -30,7 +30,7 @@ The project page lives in `../bzame-site/content/projects/spotify/index.md` (pub
 
 ## Environment
 
-Windows, PowerShell 5.1, Smart App Control on (signed python.org Python only; it also blocks some compiled wheels: pandas and `sklearn.cluster` on 3.15, test results in `docs/decisions/tooling.md`). Stack: Python ≥ 3.14, venv + pip, **polars**, scripts + pytest. Per-host tools: see the Machines table in the global CLAUDE.md (`bz-claude-tools/global/CLAUDE.md`); on BRUNO-APP Python 3.15.2 is there but uv isn't, so use `python -m venv .venv` + `pip`. Run scripts that read the export with `python -I -X utf8`. Commit identity from global git config (GitHub noreply).
+Windows, PowerShell 5.1, Smart App Control on (signed python.org Python only; it also blocks some compiled wheels: pandas and `sklearn.cluster` on 3.15, test results in `docs/decisions/tooling.md`). Stack: Python ≥ 3.13, venv + pip, **polars**, scripts + pytest. Per-host tools: see the Machines table in the global CLAUDE.md (`bz-claude-tools/global/CLAUDE.md`); on BRUNO-APP Python 3.15.2 is there but uv isn't, so use `python -m venv .venv` + `pip`. Run scripts that read the export with `python -I -X utf8`. Commit identity from global git config (GitHub noreply).
 
 Claude's project memory and handoffs live in `_claude/` (`memory/`, `handoff/`), **gitignored** (decided 2026-11-20): they may reference findings from personal data.
 
