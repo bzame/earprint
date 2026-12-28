@@ -37,3 +37,18 @@ Feasibility check, 2026-12-13 (BRUNO, Python 3.14, CPU): torch 2.15.0+cpu and tr
 - Before use: re-read the model card and its licence.
 
 Alternatives kept: ii (a local LLM through Ollama) as a later add-on for emotions and themes, once it is installed and tested; iii (hosted API) if figurative language proves too hard for i; iv (lexicon) not planned.
+
+## Reopened, 2026-12-19: emotions, not only polarity
+
+Bruno: three-way polarity (negative / neutral / positive) is review-style sentiment and too narrow for lyrics; the backlog wants each artist's recurring emotions (`strategy.md`, backlog 9). The 2026-12-13 options compared polarity models only; emotion classifiers weren't considered. Candidates found on 2026-12-19 (model cards read that day; none is trained on lyrics, and no ready lyrics model was found):
+
+| ID | Model | Labels | Italian | Training data | Licence | Notes |
+|---|---|---|---|---|---|---|
+| v | `Horizon-Labs/multilingual-emotions-base` | 28 GoEmotions, multi-label; a mapping to Ekman's 6 ships with it | yes, listed | GoEmotions (English Reddit, human-labelled) machine-translated into 35 languages | Apache-2.0 | base mmBERT, 308M; 256 tokens; card: GoEmotions macro-F1 0.52 (tuned thresholds), BRIGHTER 6-emotion 0.42 |
+| vi | `tabularisai/multilingual-emotion-classification` | 11 (anger, contempt, disgust, fear, frustration, gratitude, joy, love, neutral, sadness, surprise), multi-label | yes, listed | synthetic, LLM-generated; social media / reviews | MIT on its page, CC-BY-NC-4.0 per a third party: to check | base XLM-R (same family as i); 192 tokens; own test micro-F1 0.84, BRIGHTER 6-emotion 0.40 (third party) |
+| vii | `MilaNLProc/xlm-emo-t` | 4 (anger, fear, joy, sadness) | not listed per language (19 languages) | real, human-labelled tweets | no explicit licence | too few labels for the backlog's use |
+| viii | Zero-shot with `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` | any set we write (emotions, and themes such as love, loss, rebellion) | yes, listed | NLI, machine-translated | MIT | one pass per label per chunk, so hours more on a CPU; scores less calibrated |
+
+Plus ii (local LLM) above, still the richest and still untested.
+
+Common caveats: benchmark figures come from different test sets and aren't comparable; all are trained on short social-media text, so a lyrics check by hand is the only real test. Untested here: mmBERT (v) under the pinned transformers and Smart App Control.

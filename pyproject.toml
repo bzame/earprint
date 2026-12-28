@@ -9,7 +9,7 @@ description = "Your listening fingerprint: analyses of a Spotify extended stream
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 # Compiled packages are pinned to versions that pass Windows Smart App Control
 # (docs/decisions/tooling.md); re-test before bumping them.
 dependencies = [

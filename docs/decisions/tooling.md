@@ -22,6 +22,8 @@ Re-test on BRUNO (Python 3.14.10, uv), 2026-12-13, for the sentiment model (`sen
 | 2 | transformers 5.27.1, tokenizers 0.23.3, safetensors 0.8.0, sentencepiece 0.2.3 | work; a model downloads and runs |
 | 3 | numpy 2.5.5, including `numpy.random` and `numpy.fft` | works on this host (blocked on BRUNO-APP, 3.15) |
 
+2026-12-19, BRUNO, project venv, for the emotion models (`sentiment-model.md`, reopened): the same torch / transformers versions, plus huggingface-hub 2.8.0, hf-xet 1.8.2, pydantic-core 2.50.5 and regex 2026.12.19, all work; `Horizon-Labs/multilingual-emotions-base` (ModernBERT architecture) and `tabularisai/multilingual-emotion-classification` (XLM-R) download and run.
+
 BRUNO-APP (3.15) is not tested for these. Hugging Face warns that symlinks need Windows Developer Mode; the cache works without them (it copies files instead).
 
 ## A. Python and environment
@@ -83,5 +85,7 @@ BRUNO-APP (3.15) is not tested for these. Hugging Face warns that symlinks need 
 - **polars** for loading and statistics: it is the only dataframe library tested that works on BRUNO-APP today (the other PC not tested yet), and it fits the size of the data.
 - Scripts + pytest; no notebooks until a step needs them (then C2, with `nbstripout` installed as a git filter first).
 - Compiled extras are added only when a step needs them, re-tested under Smart App Control, and pinned to a passing version (e.g. `numpy==2.5.2` for scipy). Clustering (later): `scipy.cluster` works; scikit-learn would need A2 or a newer passing wheel.
+
+**2026-12-28: minimum lowered to Python 3.13** (Bruno), to match the minimum set for all his PCs. The code uses nothing newer: it parses with the 3.13 grammar, no type hint refers to a later definition, and the pinned polars has a wheel for 3.13. The tests have run on 3.14 only, so run them once on a 3.13 PC, where Smart App Control may also judge the compiled packages differently.
 
 Alternatives kept: A2 is the fallback if a needed package stays blocked on 3.15; B2 (pandas) if it starts passing and a step needs its ecosystem.
